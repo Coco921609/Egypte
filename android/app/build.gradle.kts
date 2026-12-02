@@ -36,10 +36,10 @@ android {
         // --- GESTION DES VERSIONS ---
         // versionCode : DOIT être un nombre entier (ex: 1, 2, 3...).
         // Augmentez-le de +1 à chaque fois que vous envoyez sur Google Play.
-        versionCode = 19
+        versionCode = 21
 
         // versionName : La version affichée aux utilisateurs.
-        versionName = "18.0.0"
+        versionName = "20.1.0"
         // ----------------------------
     }
 

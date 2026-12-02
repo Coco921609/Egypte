@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'dart:ui' show ImageFilter;
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -141,6 +140,11 @@ final Map<String, Map<String, String>> localizedAccueilText = <String, Map<Strin
     'dayLabel': "Jour",
     'itinDays': "Nombre de jours",
     'reroll': "Autre idée",
+    'monthHint': "Le chiffre à côté de chaque mois = le nombre de destinations recommandées à cette période. L’étoile marque le mois qui offre le plus de choix. Touchez un mois pour les voir.",
+    'monthCountOne': "1 destination recommandée",
+    'monthCountMany': "destinations recommandées",
+    'monthPicks': "Recommandé en ",
+    'noPickMonth': "Aucune destination recommandée ce mois-là.",
     'inhale': "Inspire",
     'holdBreath': "Retiens",
     'exhale': "Expire",
@@ -283,6 +287,11 @@ final Map<String, Map<String, String>> localizedAccueilText = <String, Map<Strin
     'dayLabel': "Day",
     'itinDays': "Number of days",
     'reroll': "Another idea",
+    'monthHint': "The number next to each month is how many destinations are recommended then. The star marks the month with the most choice. Tap a month to see them.",
+    'monthCountOne': "1 recommended destination",
+    'monthCountMany': "recommended destinations",
+    'monthPicks': "Recommended in ",
+    'noPickMonth': "No destination is recommended that month.",
     'inhale': "Breathe in",
     'holdBreath': "Hold",
     'exhale': "Breathe out",
@@ -425,6 +434,11 @@ final Map<String, Map<String, String>> localizedAccueilText = <String, Map<Strin
     'dayLabel': "يوم",
     'itinDays': "عدد الأيام",
     'reroll': "فكرة أخرى",
+    'monthHint': "الرقم بجانب كل شهر هو عدد الوجهات الموصى بها في تلك الفترة. النجمة تشير إلى الشهر الأكثر خيارات. اضغط على شهر لعرضها.",
+    'monthCountOne': "وجهة واحدة موصى بها",
+    'monthCountMany': "وجهات موصى بها",
+    'monthPicks': "موصى به في ",
+    'noPickMonth': "لا توجد وجهة موصى بها في هذا الشهر.",
     'inhale': "شهيق",
     'holdBreath': "احبس",
     'exhale': "زفير",
@@ -484,6 +498,968 @@ const Map<String, List<String>> _accueilMonths = <String, List<String>>{
   'ar': ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'],
 };
 
+
+// ==========================================
+// NOUVEAUTÉS : textes, données et utilitaires partagés
+// (constellation, 10 nouveaux outils, page Favoris enrichie)
+// ==========================================
+
+const Map<String, Map<String, String>> _accueilExtra = <String, Map<String, String>>{
+  'fr': <String, String>{
+    // Outils
+    'toolGod': 'Dieu protecteur',
+    'toolTime': 'Remonter le temps',
+    'toolGnomon': 'Obélisque solaire',
+    'toolGlyph': 'Hiéroglyphes',
+    'toolSeason': 'Saison du Nil',
+    'toolDaily': 'Défi du jour',
+    'toolSpeed': 'Chameau ou avion',
+    'toolSacred': 'Calendrier sacré',
+    'toolMemory': 'Mémoire des dieux',
+    'toolSphinx': 'Énigme du Sphinx',
+    // Constellation
+    'constTitle': 'Constellation d’Égypte',
+    'constSub': 'Vos destinations deviennent des étoiles, reliées par votre road trip.',
+    'constOpen': 'Ouvrir le ciel',
+    'constHint': 'Touchez les étoiles dans l’ordre de votre road trip.',
+    'constAuto': 'Meilleur ordre',
+    'constFavs': 'Mes favoris',
+    'constLegs': 'étapes',
+    'constKm': 'km à vol d’oiseau',
+    'cn0': 'Ciel encore vide',
+    'cn1': 'Étoile solitaire',
+    'cn2': 'Le Sillon du Nil',
+    'cn3': 'Le Triangle de Rê',
+    'cn4': 'La Barque d’Isis',
+    'cn5': 'Le Sceptre d’Osiris',
+    'cn6': 'Le Scarabée de Khépri',
+    'cn7': 'Le Faucon d’Horus',
+    'cn8': 'L’Œil d’Horus',
+    'cn9': 'Sothis, la grande étoile',
+    // Dieu protecteur
+    'godPick': 'Ton mois de naissance',
+    'godYour': 'Ton dieu protecteur',
+    'godStar': 'Ton étoile de voyage',
+    'god0': 'Ptah|Créateur et patron des artisans',
+    'god1': 'Thot|Sagesse, écriture et savoir',
+    'god2': 'Isis|Magie, protection et loyauté',
+    'god3': 'Horus|Dieu-faucon, maître du ciel',
+    'god4': 'Bastet|Joie, foyer et chats gardiens',
+    'god5': 'Sobek|Force du Nil et fertilité',
+    'god6': 'Rê|Dieu-soleil, source de lumière',
+    'god7': 'Sekhmet|Puissance et guérison',
+    'god8': 'Osiris|Renaissance et crue fertile',
+    'god9': 'Anubis|Guide des âmes, gardien des tombes',
+    'god10': 'Hathor|Amour, musique et joie',
+    'god11': 'Khépri|Soleil levant et renouveau',
+    // Remonter le temps
+    'timeVisit': 'Visiter aujourd’hui',
+    'era0': 'Ancien Empire|vers 2560 av. J.-C.|Khéops fait bâtir la Grande Pyramide, aux portes du Caire actuel.',
+    'era1': 'Nouvel Empire|vers 1250 av. J.-C.|Ramsès II règne : Louxor, Karnak et Abou Simbel rayonnent.',
+    'era2': 'Époque ptolémaïque|331 av. J.-C.|Alexandre fonde Alexandrie, bientôt capitale du savoir et de son Phare.',
+    'era3': 'Égypte romaine et copte|30 av. J.-C. – 641|Grenier de Rome ; les temples de Philæ restent actifs jusqu’au VIe siècle.',
+    'era4': 'Le Caire fatimide|969|Le Caire est fondée et devient l’une des grandes capitales du monde islamique.',
+    'era5': 'Égypte moderne|1869 – 1970|Le canal de Suez ouvre en 1869 ; le haut barrage d’Assouan est achevé en 1970.',
+    // Obélisque
+    'gnoDay': 'L’ombre de l’obélisque suit le soleil.',
+    'gnoNight': 'La nuit, l’obélisque dort sous les étoiles.',
+    // Hiéroglyphes
+    'glyphNote': 'Chaque lettre devient le signe égyptien le plus proche.',
+    // Saison du Nil
+    'season0': 'Akhet · la crue|mi-juillet → mi-novembre|Le Nil déborde et dépose son limon fertile.',
+    'season1': 'Peret · la germination|mi-novembre → mi-mars|Les eaux se retirent, on sème dans la terre noire.',
+    'season2': 'Shemou · la moisson|mi-mars → mi-juillet|Le blé est mûr ; le fleuve est à son plus bas.',
+    'seasonNow': 'En ce moment',
+    'seasonDam': 'Depuis le haut barrage (1970), la crue ne recouvre plus les terres.',
+    'nileLevel': 'Niveau du Nil (symbolique)',
+    // Défi du jour
+    'dailyStreak': 'jours d’affilée',
+    'dailyDone': 'Mission accomplie',
+    'dailyOk': 'Bravo, à demain !',
+    'daily0': 'Ouvre la page de %s et note une chose que tu ne connaissais pas.',
+    'daily1': 'Ajoute %s à tes favoris.',
+    'daily2': 'Écris une note sur %s dans ton journal.',
+    'daily3': 'Cherche %s dans la barre de recherche.',
+    'daily4': 'Montre %s à un ami.',
+    'daily5': 'Découvre le meilleur mois pour visiter %s.',
+    'daily6': 'Imagine un itinéraire de 3 jours à %s.',
+    // Chameau ou avion
+    'speedFrom': 'De',
+    'speedTo': 'Vers',
+    'speedBird': 'à vol d’oiseau',
+    'speedSame': 'Choisis deux destinations différentes.',
+    'vFelucca': 'Felouque',
+    'vCamel': 'Chameau',
+    'vBike': 'Vélo',
+    'vCar': 'Voiture',
+    'vPlane': 'Avion',
+    'uDay': 'j',
+    'uHour': 'h',
+    'uMin': 'min',
+    // Calendrier sacré
+    'sacredIn': 'dans',
+    'sacredDays': 'jours',
+    'sacredToday': 'Aujourd’hui !',
+    'sacredAbout': 'vers le',
+    'ev0': 'Soleil d’Abou Simbel|Le soleil pénètre jusqu’au fond du temple de Ramsès II.',
+    'ev1': 'Soleil d’Abou Simbel|Second alignement de l’année : la lumière éclaire les statues du sanctuaire.',
+    'ev2': 'Wafaa el-Nil|Fête traditionnelle en l’honneur du Nil.',
+    'ev3': 'Nayrouz|Nouvel an copte.',
+    'ev4': 'Noël copte|Célébré le 7 janvier.',
+    // Mémoire des dieux
+    'memMoves': 'Coups',
+    'memWin': 'Bravo ! Toutes les paires sont trouvées.',
+    // Énigme du Sphinx
+    'sphScore': 'Bonnes réponses',
+    'sphNext': 'Suivante',
+    'sphEnd': 'Résultat',
+    'sphRight': 'Exact !',
+    'sphWrong': 'Raté…',
+    'sph0': 'Quel être marche à quatre pattes le matin, à deux à midi et à trois le soir ?|L’homme|Le chameau|Le Nil',
+    'sph1': 'Je mesure environ 6 650 km et je coule vers le nord. Qui suis-je ?|La mer Rouge|Le Nil|Le canal de Suez',
+    'sph2': 'Je suis la seule des sept merveilles du monde antique encore debout.|Le Phare d’Alexandrie|Le Sphinx|La Grande Pyramide',
+    'sph3': 'Quelle pierre, découverte en 1799, a aidé à déchiffrer les hiéroglyphes ?|L’obélisque de Louxor|La pierre de Rosette|La stèle d’Abou Simbel',
+    // Page Favoris
+    'favTitleSub': 'Ton carnet de route',
+    'favRank': 'Rang du voyageur',
+    'favToRank': 'de plus pour devenir',
+    'favMax': 'Rang maximal atteint',
+    'rank0': 'Voyageur',
+    'rank1': 'Scribe',
+    'rank2': 'Explorateur',
+    'rank3': 'Vizir',
+    'rank4': 'Pharaon',
+    'favCircuit': 'Mon circuit',
+    'favInSeason': 'en saison',
+    'favFilterSeason': 'En saison',
+    'favFilterNote': 'Avec note',
+    'favFilterStamp': 'Tamponnés',
+    'viewList': 'Liste',
+    'viewDeck': 'Cartes',
+    'viewGrid': 'Mosaïque',
+    'favHoldMove': 'Maintiens une carte pour la déplacer : l’ordre devient ton road trip.',
+    'favSeasonNow': 'En pleine saison',
+    'favSeasonNext': 'Prochaine saison : ',
+    'favNextLeg': 'Étape suivante',
+    'favRemoved': 'Retiré des favoris',
+    'undo': 'Annuler',
+    'shareList': 'Partager mon circuit',
+    'shareHead': 'Mon road trip en Égypte',
+    'addNote': 'Ajouter une note',
+    'tagMust': 'Priorité',
+    'tagDream': 'Rêve',
+    'tagSoon': 'Bientôt',
+    'tagDone': 'Vécu',
+    'favEmptyBtn': 'Explorer les destinations',
+    'favSky': 'Voir dans ma constellation',
+    'constLeg': 'étape',
+    'favEmptyTitle': 'Ton carnet est vide',
+    'favEmptyPerk1': 'Gagne un rang de voyageur à chaque favori',
+    'favEmptyPerk2': 'Trace ton circuit dans la constellation',
+    'favEmptyPerk3': 'Vois d’un coup d’œil ce qui est en saison',
+  },
+  'en': <String, String>{
+    'toolGod': 'Guardian god',
+    'toolTime': 'Time machine',
+    'toolGnomon': 'Solar obelisk',
+    'toolGlyph': 'Hieroglyphs',
+    'toolSeason': 'Nile season',
+    'toolDaily': 'Daily quest',
+    'toolSpeed': 'Camel or plane',
+    'toolSacred': 'Sacred calendar',
+    'toolMemory': 'Memory of gods',
+    'toolSphinx': 'Riddle of the Sphinx',
+    'constTitle': 'Constellation of Egypt',
+    'constSub': 'Your destinations become stars, linked by your road trip.',
+    'constOpen': 'Open the sky',
+    'constHint': 'Tap the stars in the order of your road trip.',
+    'constAuto': 'Best order',
+    'constFavs': 'My favorites',
+    'constLegs': 'legs',
+    'constKm': 'km as the crow flies',
+    'cn0': 'Empty sky',
+    'cn1': 'Lone star',
+    'cn2': 'The Nile Furrow',
+    'cn3': 'Ra’s Triangle',
+    'cn4': 'Isis’ Barque',
+    'cn5': 'Osiris’ Scepter',
+    'cn6': 'Khepri’s Scarab',
+    'cn7': 'Horus’ Falcon',
+    'cn8': 'The Eye of Horus',
+    'cn9': 'Sothis, the Great Star',
+    'godPick': 'Your birth month',
+    'godYour': 'Your guardian god',
+    'godStar': 'Your travel star',
+    'god0': 'Ptah|Creator and patron of craftsmen',
+    'god1': 'Thoth|Wisdom, writing and knowledge',
+    'god2': 'Isis|Magic, protection and loyalty',
+    'god3': 'Horus|Falcon god, lord of the sky',
+    'god4': 'Bastet|Joy, home and guardian cats',
+    'god5': 'Sobek|Strength of the Nile and fertility',
+    'god6': 'Ra|Sun god, source of light',
+    'god7': 'Sekhmet|Power and healing',
+    'god8': 'Osiris|Rebirth and the fertile flood',
+    'god9': 'Anubis|Guide of souls, guardian of tombs',
+    'god10': 'Hathor|Love, music and joy',
+    'god11': 'Khepri|Rising sun and renewal',
+    'timeVisit': 'Visit today',
+    'era0': 'Old Kingdom|c. 2560 BC|Khufu builds the Great Pyramid, at the edge of today’s Cairo.',
+    'era1': 'New Kingdom|c. 1250 BC|Ramesses II reigns: Luxor, Karnak and Abu Simbel are at their height.',
+    'era2': 'Ptolemaic era|331 BC|Alexander founds Alexandria, soon the capital of learning and of its Lighthouse.',
+    'era3': 'Roman and Coptic Egypt|30 BC – 641|Rome’s granary; the temples of Philae stay active until the 6th century.',
+    'era4': 'Fatimid Cairo|969|Cairo is founded and becomes a great capital of the Islamic world.',
+    'era5': 'Modern Egypt|1869 – 1970|The Suez Canal opens in 1869; the Aswan High Dam is completed in 1970.',
+    'gnoDay': 'The obelisk’s shadow follows the sun.',
+    'gnoNight': 'At night, the obelisk sleeps under the stars.',
+    'glyphNote': 'Each letter becomes its closest Egyptian sign.',
+    'season0': 'Akhet · the flood|mid-July → mid-November|The Nile overflows and leaves its fertile silt.',
+    'season1': 'Peret · the growing|mid-November → mid-March|The waters retreat and seeds go into the black earth.',
+    'season2': 'Shemu · the harvest|mid-March → mid-July|The wheat is ripe; the river is at its lowest.',
+    'seasonNow': 'Right now',
+    'seasonDam': 'Since the High Dam (1970), the flood no longer covers the land.',
+    'nileLevel': 'Nile level (symbolic)',
+    'dailyStreak': 'day streak',
+    'dailyDone': 'Mission complete',
+    'dailyOk': 'Well done, see you tomorrow!',
+    'daily0': 'Open the %s page and note one thing you did not know.',
+    'daily1': 'Add %s to your favorites.',
+    'daily2': 'Write a note about %s in your journal.',
+    'daily3': 'Search for %s in the search bar.',
+    'daily4': 'Show %s to a friend.',
+    'daily5': 'Find the best month to visit %s.',
+    'daily6': 'Plan a 3-day itinerary in %s.',
+    'speedFrom': 'From',
+    'speedTo': 'To',
+    'speedBird': 'as the crow flies',
+    'speedSame': 'Pick two different destinations.',
+    'vFelucca': 'Felucca',
+    'vCamel': 'Camel',
+    'vBike': 'Bicycle',
+    'vCar': 'Car',
+    'vPlane': 'Plane',
+    'uDay': 'd',
+    'uHour': 'h',
+    'uMin': 'min',
+    'sacredIn': 'in',
+    'sacredDays': 'days',
+    'sacredToday': 'Today!',
+    'sacredAbout': 'around',
+    'ev0': 'Abu Simbel sun|The sun reaches deep inside Ramesses II’s temple.',
+    'ev1': 'Abu Simbel sun|Second alignment of the year: light touches the statues of the sanctuary.',
+    'ev2': 'Wafaa el-Nil|Traditional festival honouring the Nile.',
+    'ev3': 'Nayrouz|Coptic New Year.',
+    'ev4': 'Coptic Christmas|Celebrated on 7 January.',
+    'memMoves': 'Moves',
+    'memWin': 'Well done! All pairs found.',
+    'sphScore': 'Correct answers',
+    'sphNext': 'Next',
+    'sphEnd': 'Result',
+    'sphRight': 'Correct!',
+    'sphWrong': 'Not quite…',
+    'sph0': 'What walks on four legs in the morning, two at noon and three in the evening?|Man|The camel|The Nile',
+    'sph1': 'I am about 6,650 km long and flow north. Who am I?|The Red Sea|The Nile|The Suez Canal',
+    'sph2': 'I am the only one of the seven wonders of the ancient world still standing.|The Lighthouse of Alexandria|The Sphinx|The Great Pyramid',
+    'sph3': 'Which stone, found in 1799, helped decipher hieroglyphs?|The Luxor obelisk|The Rosetta Stone|The Abu Simbel stele',
+    'favTitleSub': 'Your road book',
+    'favRank': 'Traveler rank',
+    'favToRank': 'more to become',
+    'favMax': 'Top rank reached',
+    'rank0': 'Traveler',
+    'rank1': 'Scribe',
+    'rank2': 'Explorer',
+    'rank3': 'Vizier',
+    'rank4': 'Pharaoh',
+    'favCircuit': 'My circuit',
+    'favInSeason': 'in season',
+    'favFilterSeason': 'In season',
+    'favFilterNote': 'With note',
+    'favFilterStamp': 'Stamped',
+    'viewList': 'List',
+    'viewDeck': 'Cards',
+    'viewGrid': 'Grid',
+    'favHoldMove': 'Hold a card to move it: the order becomes your road trip.',
+    'favSeasonNow': 'Peak season now',
+    'favSeasonNext': 'Next season: ',
+    'favNextLeg': 'Next stop',
+    'favRemoved': 'Removed from favorites',
+    'undo': 'Undo',
+    'shareList': 'Share my circuit',
+    'shareHead': 'My road trip in Egypt',
+    'addNote': 'Add a note',
+    'tagMust': 'Priority',
+    'tagDream': 'Dream',
+    'tagSoon': 'Soon',
+    'tagDone': 'Done',
+    'favEmptyBtn': 'Explore destinations',
+    'favSky': 'See in my constellation',
+    'constLeg': 'leg',
+    'favEmptyTitle': 'Your notebook is empty',
+    'favEmptyPerk1': 'Earn a traveler rank with every favorite',
+    'favEmptyPerk2': 'Draw your route across the constellation',
+    'favEmptyPerk3': 'See at a glance what is in season',
+  },
+  'ar': <String, String>{
+    'toolGod': 'الإله الحامي',
+    'toolTime': 'آلة الزمن',
+    'toolGnomon': 'المسلة الشمسية',
+    'toolGlyph': 'الهيروغليفية',
+    'toolSeason': 'موسم النيل',
+    'toolDaily': 'تحدي اليوم',
+    'toolSpeed': 'جمل أم طائرة',
+    'toolSacred': 'التقويم المقدس',
+    'toolMemory': 'ذاكرة الآلهة',
+    'toolSphinx': 'لغز أبو الهول',
+    'constTitle': 'كوكبة مصر',
+    'constSub': 'وجهاتك تتحول إلى نجوم يربطها طريق رحلتك.',
+    'constOpen': 'افتح السماء',
+    'constHint': 'المس النجوم بترتيب رحلتك.',
+    'constAuto': 'أفضل ترتيب',
+    'constFavs': 'مفضلاتي',
+    'constLegs': 'مراحل',
+    'constKm': 'كم بخط مستقيم',
+    'cn0': 'سماء فارغة',
+    'cn1': 'نجم وحيد',
+    'cn2': 'أخدود النيل',
+    'cn3': 'مثلث رع',
+    'cn4': 'مركب إيزيس',
+    'cn5': 'صولجان أوزوريس',
+    'cn6': 'جعران خبري',
+    'cn7': 'صقر حورس',
+    'cn8': 'عين حورس',
+    'cn9': 'سوثيس، النجمة العظمى',
+    'godPick': 'شهر ميلادك',
+    'godYour': 'إلهك الحامي',
+    'godStar': 'نجمتك للسفر',
+    'god0': 'بتاح|خالق ومعبود الحرفيين',
+    'god1': 'تحوت|الحكمة والكتابة والعلم',
+    'god2': 'إيزيس|السحر والحماية والوفاء',
+    'god3': 'حورس|إله الصقر وسيد السماء',
+    'god4': 'باستت|البهجة والبيت والقطط الحارسة',
+    'god5': 'سوبك|قوة النيل والخصوبة',
+    'god6': 'رع|إله الشمس ومصدر النور',
+    'god7': 'سخمت|القوة والشفاء',
+    'god8': 'أوزوريس|البعث والفيضان الخصيب',
+    'god9': 'أنوبيس|مرشد الأرواح وحارس المقابر',
+    'god10': 'حتحور|الحب والموسيقى والفرح',
+    'god11': 'خبري|الشمس المشرقة والتجدد',
+    'timeVisit': 'زُر اليوم',
+    'era0': 'الدولة القديمة|نحو 2560 ق.م|يبني خوفو الهرم الأكبر على أعتاب القاهرة الحالية.',
+    'era1': 'الدولة الحديثة|نحو 1250 ق.م|يحكم رمسيس الثاني وتزدهر الأقصر والكرنك وأبو سمبل.',
+    'era2': 'العصر البطلمي|331 ق.م|يؤسس الإسكندر مدينة الإسكندرية، عاصمة العلم ومنارتها.',
+    'era3': 'مصر الرومانية والقبطية|30 ق.م – 641|مخزن غلال روما، وبقيت معابد فيلة عامرة حتى القرن السادس.',
+    'era4': 'القاهرة الفاطمية|969|تأسست القاهرة وصارت من أعظم عواصم العالم الإسلامي.',
+    'era5': 'مصر الحديثة|1869 – 1970|افتُتحت قناة السويس عام 1869 واكتمل السد العالي عام 1970.',
+    'gnoDay': 'يتبع ظل المسلة الشمس.',
+    'gnoNight': 'في الليل تنام المسلة تحت النجوم.',
+    'glyphNote': 'يتحول كل حرف إلى أقرب علامة مصرية.',
+    'season0': 'آخت · الفيضان|منتصف يوليو ← منتصف نوفمبر|يفيض النيل ويترك طميه الخصب.',
+    'season1': 'برت · الإنبات|منتصف نوفمبر ← منتصف مارس|تنحسر المياه ويُبذر الحب في الأرض السوداء.',
+    'season2': 'شمو · الحصاد|منتصف مارس ← منتصف يوليو|ينضج القمح ويبلغ النهر أدنى مستوياته.',
+    'seasonNow': 'الآن',
+    'seasonDam': 'منذ السد العالي (1970) لم يعد الفيضان يغمر الأراضي.',
+    'nileLevel': 'منسوب النيل (رمزي)',
+    'dailyStreak': 'أيام متتالية',
+    'dailyDone': 'تمت المهمة',
+    'dailyOk': 'أحسنت، إلى الغد!',
+    'daily0': 'افتح صفحة %s ودوّن شيئاً لم تكن تعرفه.',
+    'daily1': 'أضف %s إلى مفضلتك.',
+    'daily2': 'اكتب ملاحظة عن %s في يومياتك.',
+    'daily3': 'ابحث عن %s في شريط البحث.',
+    'daily4': 'أرِ %s لصديق.',
+    'daily5': 'اكتشف أفضل شهر لزيارة %s.',
+    'daily6': 'تخيّل برنامج رحلة لثلاثة أيام في %s.',
+    'speedFrom': 'من',
+    'speedTo': 'إلى',
+    'speedBird': 'بخط مستقيم',
+    'speedSame': 'اختر وجهتين مختلفتين.',
+    'vFelucca': 'فلوكة',
+    'vCamel': 'جمل',
+    'vBike': 'دراجة',
+    'vCar': 'سيارة',
+    'vPlane': 'طائرة',
+    'uDay': 'يوم',
+    'uHour': 'س',
+    'uMin': 'د',
+    'sacredIn': 'بعد',
+    'sacredDays': 'يوم',
+    'sacredToday': 'اليوم!',
+    'sacredAbout': 'حوالي',
+    'ev0': 'شمس أبو سمبل|تتغلغل الشمس إلى عمق معبد رمسيس الثاني.',
+    'ev1': 'شمس أبو سمبل|التعامد الثاني في العام: يضيء النور تماثيل المقصورة.',
+    'ev2': 'وفاء النيل|احتفال تقليدي تكريماً للنيل.',
+    'ev3': 'النيروز|رأس السنة القبطية.',
+    'ev4': 'عيد الميلاد القبطي|يُحتفل به في 7 يناير.',
+    'memMoves': 'حركات',
+    'memWin': 'أحسنت! وجدت كل الأزواج.',
+    'sphScore': 'إجابات صحيحة',
+    'sphNext': 'التالي',
+    'sphEnd': 'النتيجة',
+    'sphRight': 'صحيح!',
+    'sphWrong': 'ليس تماماً…',
+    'sph0': 'ما الكائن الذي يمشي على أربع صباحاً وعلى اثنتين ظهراً وعلى ثلاث مساءً؟|الإنسان|الجمل|النيل',
+    'sph1': 'طولي نحو 6650 كم وأجري نحو الشمال. من أنا؟|البحر الأحمر|النيل|قناة السويس',
+    'sph2': 'أنا العجيبة الوحيدة من عجائب الدنيا السبع القديمة التي لا تزال قائمة.|منارة الإسكندرية|أبو الهول|الهرم الأكبر',
+    'sph3': 'أي حجر اكتُشف عام 1799 وساعد على فك رموز الهيروغليفية؟|مسلة الأقصر|حجر رشيد|لوحة أبو سمبل',
+    'favTitleSub': 'دفتر رحلتك',
+    'favRank': 'رتبة المسافر',
+    'favToRank': 'أخرى لتصبح',
+    'favMax': 'بلغت أعلى رتبة',
+    'rank0': 'مسافر',
+    'rank1': 'كاتب',
+    'rank2': 'مستكشف',
+    'rank3': 'وزير',
+    'rank4': 'فرعون',
+    'favCircuit': 'مساري',
+    'favInSeason': 'في موسمها',
+    'favFilterSeason': 'في الموسم',
+    'favFilterNote': 'بملاحظة',
+    'favFilterStamp': 'مختومة',
+    'viewList': 'قائمة',
+    'viewDeck': 'بطاقات',
+    'viewGrid': 'شبكة',
+    'favHoldMove': 'اضغط مطولاً على بطاقة لنقلها: الترتيب هو رحلتك.',
+    'favSeasonNow': 'في ذروة الموسم',
+    'favSeasonNext': 'الموسم القادم: ',
+    'favNextLeg': 'المحطة التالية',
+    'favRemoved': 'أُزيل من المفضلة',
+    'undo': 'تراجع',
+    'shareList': 'مشاركة مساري',
+    'shareHead': 'رحلتي البرية في مصر',
+    'addNote': 'أضف ملاحظة',
+    'tagMust': 'أولوية',
+    'tagDream': 'حلم',
+    'tagSoon': 'قريباً',
+    'tagDone': 'تمت',
+    'favEmptyBtn': 'استكشف الوجهات',
+    'favSky': 'عرض في كوكبتي',
+    'constLeg': 'مرحلة',
+    'favEmptyTitle': 'دفترك فارغ',
+    'favEmptyPerk1': 'اكسب رتبة مسافر مع كل وجهة مفضلة',
+    'favEmptyPerk2': 'ارسم مسارك في الكوكبة',
+    'favEmptyPerk3': 'اعرف بنظرة ما هو في موسمه',
+  },
+};
+
+/// Coordonnées (latitude, longitude) des destinations géographiques,
+/// indexées par leur identifiant (le chemin de l'image).
+const Map<String, List<double>> _geoByImage = <String, List<double>>{
+  'assets/images/le caire.jpg': <double>[30.04, 31.24],
+  'assets/images/alexandrie.jpg': <double>[31.20, 29.92],
+  'assets/images/louxor.jpg': <double>[25.69, 32.64],
+  'assets/images/assouan.jpg': <double>[24.09, 32.90],
+  'assets/images/siwa.jpeg': <double>[29.20, 25.52],
+  'assets/images/fayoum.jpeg': <double>[29.31, 30.84],
+  'assets/images/R.jpg': <double>[27.06, 27.97],
+  'assets/images/sharm.jpg': <double>[27.91, 34.33],
+  'assets/images/j.jpg': <double>[27.26, 33.81],
+};
+
+/// Côté où s'affiche le nom d'une étoile (évite les chevauchements).
+const Map<String, String> _starLabelSide = <String, String>{
+  'assets/images/le caire.jpg': 'right',
+  'assets/images/alexandrie.jpg': 'left',
+  'assets/images/fayoum.jpeg': 'left',
+  'assets/images/louxor.jpg': 'left',
+  'assets/images/assouan.jpg': 'left',
+  'assets/images/sharm.jpg': 'left',
+  'assets/images/j.jpg': 'left',
+};
+
+/// Distance à vol d'oiseau (formule de haversine), en kilomètres.
+double _geoKm(List<double> a, List<double> b) {
+  const double r = 6371.0;
+  double rad(double d) => d * math.pi / 180.0;
+  final double dLat = rad(b[0] - a[0]);
+  final double dLon = rad(b[1] - a[1]);
+  final double s1 = math.sin(dLat / 2);
+  final double s2 = math.sin(dLon / 2);
+  final double h = s1 * s1 + math.cos(rad(a[0])) * math.cos(rad(b[0])) * s2 * s2;
+  return 2 * r * math.asin(math.sqrt(h.clamp(0.0, 1.0).toDouble()));
+}
+
+/// Projette une position (lat, lon) dans le cadre du ciel.
+Offset _egyptXY(List<double> geo, Size s) {
+  const double lonMin = 24.2;
+  const double lonMax = 37.0;
+  const double latMin = 22.2;
+  const double latMax = 32.0;
+  const double cosLat = 0.89; // à 27° de latitude, 1° de longitude est plus court
+  final double wDeg = (lonMax - lonMin) * cosLat;
+  final double hDeg = latMax - latMin;
+  final double k = math.min(s.width * 0.84 / wDeg, s.height * 0.84 / hDeg);
+  final double ox = (s.width - wDeg * k) / 2;
+  final double oy = (s.height - hDeg * k) / 2;
+  return Offset(ox + (geo[1] - lonMin) * cosLat * k, oy + (latMax - geo[0]) * k);
+}
+
+class _StarPt {
+  final String id;
+  final String name;
+  final List<double> geo;
+  final bool fav;
+  const _StarPt(this.id, this.name, this.geo, this.fav);
+}
+
+List<_StarPt> _starsOf(_HomeState h, List<Map<String, dynamic>> all) {
+  final List<_StarPt> out = <_StarPt>[];
+  for (final Map<String, dynamic> d in all) {
+    final String id = h._idOf(d);
+    final List<double>? g = _geoByImage[id];
+    if (g != null) out.add(_StarPt(id, '${d['nom']}', g, h._isFav(d)));
+  }
+  return out;
+}
+
+double _routeKm(List<_StarPt> stars, List<String> route) {
+  double km = 0;
+  _StarPt? prev;
+  for (final String id in route) {
+    _StarPt? cur;
+    for (final _StarPt s in stars) {
+      if (s.id == id) {
+        cur = s;
+        break;
+      }
+    }
+    if (cur == null) continue;
+    if (prev != null) km += _geoKm(prev.geo, cur.geo);
+    prev = cur;
+  }
+  return km;
+}
+
+/// Réordonne les étoiles choisies : plus proche voisin, depuis la première.
+List<String> _nearestOrder(List<_StarPt> stars, List<String> ids) {
+  final List<_StarPt> left = <_StarPt>[];
+  for (final String id in ids) {
+    for (final _StarPt s in stars) {
+      if (s.id == id) left.add(s);
+    }
+  }
+  if (left.length < 3) return ids;
+  final List<_StarPt> out = <_StarPt>[left.removeAt(0)];
+  while (left.isNotEmpty) {
+    final _StarPt last = out.last;
+    int best = 0;
+    double bd = double.infinity;
+    for (int i = 0; i < left.length; i++) {
+      final double d = _geoKm(last.geo, left[i].geo);
+      if (d < bd) {
+        bd = d;
+        best = i;
+      }
+    }
+    out.add(left.removeAt(best));
+  }
+  return out.map((_StarPt s) => s.id).toList();
+}
+
+String _ymd(DateTime n) =>
+    '${n.year}-${n.month.toString().padLeft(2, '0')}-${n.day.toString().padLeft(2, '0')}';
+
+/// Alphabet hiéroglyphique : une lettre = le signe unilitère le plus proche.
+const Map<String, String> _glyphMap = <String, String>{
+  'A': '\u{1313F}', 'B': '\u{130C0}', 'C': '\u{133A1}', 'D': '\u{130A7}',
+  'E': '\u{131CB}', 'F': '\u{13191}', 'G': '\u{133BC}', 'H': '\u{13254}',
+  'I': '\u{131CB}', 'J': '\u{13193}', 'K': '\u{133A1}', 'L': '\u{130ED}',
+  'M': '\u{13153}', 'N': '\u{13216}', 'O': '\u{13171}', 'P': '\u{132AA}',
+  'Q': '\u{1320E}', 'R': '\u{1308B}', 'S': '\u{132F4}', 'T': '\u{133CF}',
+  'U': '\u{13171}', 'V': '\u{13191}', 'W': '\u{13171}', 'X': '\u{133A1}\u{132F4}',
+  'Y': '\u{131CC}', 'Z': '\u{13283}',
+};
+
+const Map<String, String> _arToLatin = <String, String>{
+  'ا': 'A', 'أ': 'A', 'إ': 'I', 'آ': 'A', 'ب': 'B', 'ت': 'T', 'ث': 'S', 'ج': 'J',
+  'ح': 'H', 'خ': 'K', 'د': 'D', 'ذ': 'Z', 'ر': 'R', 'ز': 'Z', 'س': 'S', 'ش': 'S',
+  'ص': 'S', 'ض': 'D', 'ط': 'T', 'ظ': 'Z', 'ع': 'A', 'غ': 'G', 'ف': 'F', 'ق': 'Q',
+  'ك': 'K', 'ل': 'L', 'م': 'M', 'ن': 'N', 'ه': 'H', 'و': 'W', 'ي': 'Y', 'ى': 'Y',
+  'ة': 'T', 'ء': 'A', 'ئ': 'Y', 'ؤ': 'W',
+};
+
+String _stripAccents(String s) {
+  const String from = 'ÀÁÂÃÄÅÇÈÉÊËÌÍÎÏÑÒÓÔÕÖÙÚÛÜÝŒ';
+  const String to = 'AAAAAACEEEEIIIINOOOOOUUUUYO';
+  final StringBuffer b = StringBuffer();
+  for (final int r in s.toUpperCase().runes) {
+    final String ch = String.fromCharCode(r);
+    final int i = from.indexOf(ch);
+    b.write(i >= 0 ? to[i] : ch);
+  }
+  return b.toString();
+}
+
+String _toGlyphs(String input) {
+  final StringBuffer b = StringBuffer();
+  for (final int r in _stripAccents(input).runes) {
+    final String ch = String.fromCharCode(r);
+    if (ch == ' ') {
+      b.write('  ');
+      continue;
+    }
+    final String latin = _arToLatin[ch] ?? ch;
+    final String? g = _glyphMap[latin];
+    if (g != null) b.write(g);
+  }
+  return b.toString();
+}
+
+/// Étoile à quatre branches.
+void _glint(Canvas c, Offset p, double r, Paint paint) {
+  final Path path = Path();
+  const int n = 4;
+  for (int i = 0; i < n * 2; i++) {
+    final double a = math.pi / n * i - math.pi / 2;
+    final double rr = i.isEven ? r : r * 0.28;
+    final double x = p.dx + math.cos(a) * rr;
+    final double y = p.dy + math.sin(a) * rr;
+    if (i == 0) {
+      path.moveTo(x, y);
+    } else {
+      path.lineTo(x, y);
+    }
+  }
+  path.close();
+  c.drawPath(path, paint);
+}
+
+/// Ciel de la constellation : la silhouette de l'Égypte, le Nil, la poussière
+/// d'étoiles, puis les destinations reliées dans l'ordre du road trip.
+/// t va de 0 à 1 et boucle sans saut (toutes les fréquences sont entières).
+class _ConstellationPainter extends CustomPainter {
+  final List<_StarPt> stars;
+  final List<String> route;
+  final double t;
+  final Color accent;
+  final Color ink;
+  final TextStyle? label;
+  const _ConstellationPainter({
+    required this.stars,
+    required this.route,
+    required this.t,
+    required this.accent,
+    required this.ink,
+    this.label,
+  });
+
+  static const List<List<double>> _egypt = <List<double>>[
+    <double>[31.6, 25.15], <double>[31.35, 27.2], <double>[31.2, 29.9],
+    <double>[31.45, 31.8], <double>[31.27, 32.3], <double>[31.3, 34.25],
+    <double>[29.5, 34.9], <double>[27.75, 34.25], <double>[28.9, 33.2],
+    <double>[29.6, 32.7], <double>[29.97, 32.55], <double>[29.6, 32.35],
+    <double>[29.1, 32.65], <double>[28.36, 33.08], <double>[27.26, 33.81],
+    <double>[25.07, 34.9], <double>[23.9, 35.5], <double>[22.2, 36.9],
+    <double>[22.0, 36.9], <double>[22.0, 25.0],
+  ];
+
+  static const List<List<double>> _nile = <List<double>>[
+    <double>[24.09, 32.90], <double>[24.98, 32.87], <double>[25.69, 32.64],
+    <double>[26.16, 32.72], <double>[26.05, 32.24], <double>[26.56, 31.69],
+    <double>[27.18, 31.18], <double>[28.10, 30.75], <double>[29.07, 31.10],
+    <double>[30.04, 31.24],
+  ];
+
+  static const List<List<double>> _delta1 = <List<double>>[
+    <double>[30.04, 31.24], <double>[30.6, 31.0], <double>[31.4, 30.4],
+  ];
+
+  static const List<List<double>> _delta2 = <List<double>>[
+    <double>[30.04, 31.24], <double>[30.6, 31.4], <double>[31.42, 31.8],
+  ];
+
+  Path _line(List<List<double>> pts, Size size) {
+    final Path p = Path();
+    for (int i = 0; i < pts.length; i++) {
+      final Offset o = _egyptXY(pts[i], size);
+      if (i == 0) {
+        p.moveTo(o.dx, o.dy);
+      } else {
+        p.lineTo(o.dx, o.dy);
+      }
+    }
+    return p;
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // Poussière d'étoiles.
+    final math.Random rnd = math.Random(11);
+    final Paint dust = Paint();
+    for (int i = 0; i < 70; i++) {
+      final double x = rnd.nextDouble() * size.width;
+      final double y = rnd.nextDouble() * size.height;
+      final double r = 0.4 + rnd.nextDouble() * 1.1;
+      final double ph = rnd.nextDouble();
+      final double tw = 0.35 + 0.65 * (0.5 + 0.5 * math.sin(2 * math.pi * (t * (1 + i % 3) + ph)));
+      dust.color = ink.withOpacity(0.55 * tw);
+      canvas.drawCircle(Offset(x, y), r, dust);
+    }
+
+    // Silhouette de l'Égypte.
+    final Path land = _line(_egypt, size)..close();
+    canvas.drawPath(land, Paint()..color = ink.withOpacity(0.045));
+    canvas.drawPath(
+      land,
+      Paint()
+        ..color = ink.withOpacity(0.20)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1
+        ..strokeJoin = StrokeJoin.round,
+    );
+
+    // Le Nil.
+    final Path nile = _line(_nile, size)
+      ..addPath(_line(_delta1, size), Offset.zero)
+      ..addPath(_line(_delta2, size), Offset.zero);
+    canvas.drawPath(
+      nile,
+      Paint()
+        ..color = const Color(0xFF38BDF8).withOpacity(0.22)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 5
+        ..strokeCap = StrokeCap.round
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
+    );
+    canvas.drawPath(
+      nile,
+      Paint()
+        ..color = const Color(0xFF7DD3FC).withOpacity(0.55)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.2
+        ..strokeJoin = StrokeJoin.round,
+    );
+
+    // Le road trip : lignes entre les étoiles choisies.
+    final List<Offset> pts = <Offset>[];
+    for (final String id in route) {
+      for (final _StarPt s in stars) {
+        if (s.id == id) {
+          pts.add(_egyptXY(s.geo, size));
+          break;
+        }
+      }
+    }
+    if (pts.length > 1) {
+      final Path rp = Path()..moveTo(pts.first.dx, pts.first.dy);
+      for (int i = 1; i < pts.length; i++) {
+        rp.lineTo(pts[i].dx, pts[i].dy);
+      }
+      canvas.drawPath(
+        rp,
+        Paint()
+          ..color = accent.withOpacity(0.35)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 6
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5),
+      );
+      canvas.drawPath(
+        rp,
+        Paint()
+          ..color = accent.withOpacity(0.9)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.4
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round,
+      );
+
+      // Un point de lumière parcourt la route.
+      double total = 0;
+      for (int i = 1; i < pts.length; i++) {
+        total += (pts[i] - pts[i - 1]).distance;
+      }
+      if (total > 0) {
+        double want = ((t * 2) % 1.0) * total;
+        for (int i = 1; i < pts.length; i++) {
+          final double seg = (pts[i] - pts[i - 1]).distance;
+          if (want <= seg && seg > 0) {
+            final Offset p = Offset.lerp(pts[i - 1], pts[i], want / seg)!;
+            canvas.drawCircle(p, 6, Paint()..color = Colors.white.withOpacity(0.35));
+            canvas.drawCircle(p, 2.6, Paint()..color = Colors.white);
+            break;
+          }
+          want -= seg;
+        }
+      }
+    }
+
+    // Les étoiles.
+    for (final _StarPt s in stars) {
+      final Offset p = _egyptXY(s.geo, size);
+      final int order = route.indexOf(s.id);
+      final bool on = order >= 0;
+      final double tw = 0.5 + 0.5 * math.sin(2 * math.pi * (t * 2 + (s.id.hashCode % 7) / 7));
+      final Color col = on ? accent : (s.fav ? accent.withOpacity(0.85) : ink.withOpacity(0.9));
+      final double halo = on ? 26 : 16;
+
+      canvas.drawCircle(
+        p,
+        halo,
+        Paint()
+          ..shader = RadialGradient(
+            colors: <Color>[col.withOpacity(on ? 0.45 : 0.22), col.withOpacity(0)],
+          ).createShader(Rect.fromCircle(center: p, radius: halo)),
+      );
+      _glint(canvas, p, on ? 11 + 2 * tw : (s.fav ? 8 : 6), Paint()..color = col);
+      canvas.drawCircle(p, 2.2, Paint()..color = Colors.white);
+
+      if (on) {
+        final Offset b = p + const Offset(12, -12);
+        canvas.drawCircle(b, 8, Paint()..color = accent);
+        final TextPainter np = TextPainter(
+          text: TextSpan(
+            text: '${order + 1}',
+            style: const TextStyle(color: Color(0xFF080B12), fontSize: 9.5, fontWeight: FontWeight.w700),
+          ),
+          textDirection: TextDirection.ltr,
+        )..layout();
+        np.paint(canvas, b - Offset(np.width / 2, np.height / 2));
+      }
+
+      if (label != null) {
+        final TextPainter tp = TextPainter(
+          text: TextSpan(
+            text: s.name,
+            style: label!.copyWith(color: ink.withOpacity(on ? 0.95 : 0.62)),
+          ),
+          textDirection: TextDirection.ltr,
+          maxLines: 1,
+        )..layout();
+        final String side = _starLabelSide[s.id] ?? 'below';
+        double x;
+        double y;
+        if (side == 'left') {
+          x = p.dx - 14 - tp.width;
+          y = p.dy - tp.height / 2;
+        } else if (side == 'right') {
+          x = p.dx + 22;
+          y = p.dy - tp.height / 2;
+        } else {
+          x = p.dx - tp.width / 2;
+          y = p.dy + 14;
+        }
+        x = x.clamp(4.0, math.max(4.0, size.width - tp.width - 4)).toDouble();
+        tp.paint(canvas, Offset(x, y));
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _ConstellationPainter old) => true;
+}
+
+/// Obélisque-cadran : le soleil, l'ombre et les heures, en direct.
+class _GnomonPainter extends CustomPainter {
+  final double t; // 0 à 6 h, 1 à 18 h
+  final bool day;
+  final Color accent;
+  const _GnomonPainter(this.t, this.day, this.accent);
+
+  @override
+  void paint(Canvas canvas, Size s) {
+    final double w = s.width;
+    final double h = s.height;
+    final double ground = h * 0.78;
+    final double k = math.sin(math.pi * t);
+
+    final Color top = day
+        ? Color.lerp(const Color(0xFF2B3A67), const Color(0xFF3B82C4), k)!
+        : const Color(0xFF05070D);
+    final Color bottom = day
+        ? Color.lerp(const Color(0xFFE8A35C), const Color(0xFFBFE0F5), k)!
+        : const Color(0xFF141C2E);
+    canvas.drawRect(
+      Offset.zero & s,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: <Color>[top, bottom],
+        ).createShader(Offset.zero & s),
+    );
+
+    if (day) {
+      final double a = math.pi * t;
+      final Offset sun = Offset(w * 0.5 - math.cos(a) * w * 0.42, ground - math.sin(a) * h * 0.62);
+      canvas.drawCircle(sun, 30, Paint()..color = const Color(0xFFFFD36B).withOpacity(0.25));
+      canvas.drawCircle(sun, 16, Paint()..color = const Color(0xFFFFD36B));
+    } else {
+      final math.Random rnd = math.Random(5);
+      for (int i = 0; i < 40; i++) {
+        canvas.drawCircle(
+          Offset(rnd.nextDouble() * w, rnd.nextDouble() * ground),
+          0.4 + rnd.nextDouble() * 0.9,
+          Paint()..color = Colors.white.withOpacity(0.3 + 0.5 * rnd.nextDouble()),
+        );
+      }
+      final Offset moon = Offset(w * 0.78, h * 0.22);
+      canvas.drawCircle(moon, 26, Paint()..color = const Color(0xFFF2E9D8).withOpacity(0.12));
+      canvas.drawCircle(moon, 13, Paint()..color = const Color(0xFFF2E9D8));
+    }
+
+    canvas.drawRect(
+      Rect.fromLTWH(0, ground, w, h - ground),
+      Paint()..color = day ? const Color(0xFFD9B26F) : const Color(0xFF2A2218),
+    );
+
+    final double cx = w * 0.5;
+    final double oh = h * 0.5;
+    final double sc = w / 360;
+
+    // Ombre (dans le sens opposé au soleil).
+    if (day) {
+      final double c = math.cos(math.pi * t);
+      final double len = (28 + 150 * c.abs()) * sc;
+      final double dx = c * len;
+      final Path sh = Path()
+        ..moveTo(cx - 10 * sc, ground)
+        ..lineTo(cx + 10 * sc, ground)
+        ..lineTo(cx + dx + 6 * sc, ground + 18)
+        ..lineTo(cx + dx - 6 * sc, ground + 18)
+        ..close();
+      canvas.drawPath(sh, Paint()..color = Colors.black.withOpacity(0.35));
+    }
+
+    // Obélisque.
+    final Color stone = day ? const Color(0xFFE7D3A7) : const Color(0xFF6F6454);
+    final Color shade = day ? const Color(0xFFC9B07C) : const Color(0xFF574E41);
+    final double bw = 13 * sc;
+    final double tw = 7.5 * sc;
+    final double yTop = ground - oh;
+    final Path body = Path()
+      ..moveTo(cx - bw, ground)
+      ..lineTo(cx - tw, yTop)
+      ..lineTo(cx, yTop - 16 * sc)
+      ..lineTo(cx + tw, yTop)
+      ..lineTo(cx + bw, ground)
+      ..close();
+    canvas.drawPath(body, Paint()..color = stone);
+    final Path right = Path()
+      ..moveTo(cx, yTop - 16 * sc)
+      ..lineTo(cx + tw, yTop)
+      ..lineTo(cx + bw, ground)
+      ..lineTo(cx, ground)
+      ..close();
+    canvas.drawPath(right, Paint()..color = shade);
+    canvas.drawCircle(Offset(cx, yTop - 16 * sc), 2.4, Paint()..color = accent);
+
+    // Repères horaires (6 h, 8 h … 18 h).
+    for (int i = 0; i <= 6; i++) {
+      final double tk = i / 6;
+      final double x = cx + math.cos(math.pi * tk) * w * 0.4;
+      final bool passed = day && tk <= t;
+      canvas.drawCircle(
+        Offset(x, ground + 30),
+        passed ? 3.2 : 2.2,
+        Paint()..color = passed ? accent : Colors.black.withOpacity(0.35),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _GnomonPainter old) =>
+      old.t != t || old.day != day || old.accent != accent;
+}
 
 /// Pyramides en filet : signature du pied de page.
 class _PyramidsPainter extends CustomPainter {
@@ -608,7 +1584,7 @@ class _HomeState extends State<AccueilPage> with TickerProviderStateMixin {
   final ValueNotifier<int> _featuredIndex = ValueNotifier<int>(0);
   final ValueNotifier<int> _active = ValueNotifier<int>(0); // 0 accueil, 1 mois, 2 explorer
   final ValueNotifier<double> _progressT = ValueNotifier<double>(0);
-  final ValueNotifier<double> _headerT = ValueNotifier<double>(0); // 0 transparent → 1 dépoli
+  final ValueNotifier<double> _headerT = ValueNotifier<double>(0); // 0 en haut → 1 après le hero (bouton retour)
   final GlobalKey _kSearch = GlobalKey();
   final GlobalKey _kMonth = GlobalKey();
   final GlobalKey _kExplore = GlobalKey();
@@ -632,6 +1608,9 @@ class _HomeState extends State<AccueilPage> with TickerProviderStateMixin {
   final Map<String, String> _notes = <String, String>{};
   bool _reduce = false;
   bool _sortAz = false;
+  List<String> _favOrder = <String>[]; // ordre des favoris = ordre du road trip
+  final Map<String, String> _favTags = <String, String>{};
+  List<String> _route = <String>[]; // route de la constellation
   String? _trip;
   int _scarabBest = 0;
   late final AnimationController _burst =
@@ -748,7 +1727,11 @@ class _HomeState extends State<AccueilPage> with TickerProviderStateMixin {
   }
 
   String t(String key) {
-    return localizedAccueilText[_lang]?[key] ?? localizedAccueilText['fr']![key] ?? key;
+    return localizedAccueilText[_lang]?[key] ??
+        _accueilExtra[_lang]?[key] ??
+        localizedAccueilText['fr']![key] ??
+        _accueilExtra['fr']?[key] ??
+        key;
   }
 
   void _gererRetour() {
@@ -802,7 +1785,7 @@ class _HomeState extends State<AccueilPage> with TickerProviderStateMixin {
   }
 
   void _stepFeatured(int d, int count) {
-    if (!_featuredCtrl.hasClients) return;
+    if (_featuredCtrl.positions.length != 1) return;
     final int target = (_featuredIndex.value + d).clamp(0, count - 1).toInt();
     HapticFeedback.selectionClick();
     _featuredCtrl.animateToPage(
@@ -812,8 +1795,8 @@ class _HomeState extends State<AccueilPage> with TickerProviderStateMixin {
     );
   }
 
-  /// Hauteur de la barre fixe (zone du statut + deux rangées).
-  double _navHeight(MediaQueryData mq) => mq.padding.top + 52 + 40;
+  /// Décalage du haut : l'en-tête défile avec la page, seule la zone du statut reste réservée.
+  double _navHeight(MediaQueryData mq) => mq.padding.top;
 
   Future<void> _scrollToKey(GlobalKey key, {double gap = 18}) async {
     if (!_scroll.hasClients) return;
@@ -853,8 +1836,8 @@ class _HomeState extends State<AccueilPage> with TickerProviderStateMixin {
     _scroll.animateTo(0, duration: const Duration(milliseconds: 1000), curve: Curves.easeInOutCubic);
   }
 
-  /// Met à jour l'effet de verre et le lien actif de la barre fixe.
-  /// La barre n'est jamais masquée : seule son apparence change.
+  /// Met à jour la progression, le bouton « retour en haut » et le lien actif.
+  /// L'en-tête fait partie de la page : il défile et disparaît comme sur un site.
   void _onScroll() {
     if (!mounted || !_scroll.hasClients) return;
     final double off = _scroll.offset;
@@ -1023,7 +2006,8 @@ class _HomeState extends State<AccueilPage> with TickerProviderStateMixin {
 
   String _num(int i) => (i + 1).toString().padLeft(2, '0');
 
-  double _heroHeight(MediaQueryData mq) => mq.size.height.clamp(640.0, 820.0).toDouble();
+  double _heroHeight(MediaQueryData mq) =>
+      (mq.size.height - mq.padding.top - 92).clamp(560.0, 780.0).toDouble();
 
   // ───────────────────────── Typographie ─────────────────────────
 
@@ -1114,6 +2098,7 @@ class _HomeState extends State<AccueilPage> with TickerProviderStateMixin {
                     ),
                     keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
                     slivers: <Widget>[
+                      SliverToBoxAdapter(child: _buildHeader()),
                       SliverToBoxAdapter(child: _buildHero(pool, greeting, isRtl)),
                       SliverToBoxAdapter(
                         child: Column(
@@ -1125,6 +2110,7 @@ class _HomeState extends State<AccueilPage> with TickerProviderStateMixin {
                               _buildMarquee(all),
                               _buildStats(all),
                               _buildTools(all),
+                              _buildConstellation(all),
                               _buildPassport(all),
                               _buildCairoSky(),
                               _buildFact(),
@@ -1142,9 +2128,7 @@ class _HomeState extends State<AccueilPage> with TickerProviderStateMixin {
                       ),
                     ],
                   ),
-                  _buildHeader(),
                   _buildFab(),
-                  _buildScrollBar(),
                   _buildSandLayer(),
                   _buildBurst(),
                   _buildConfetti(),
@@ -1191,46 +2175,18 @@ class _HomeState extends State<AccueilPage> with TickerProviderStateMixin {
     );
   }
 
-  // ───────────────────────── Barre fixe (toujours visible) ─────────────────────────
+  // ───────────────────────── En-tête (défile avec la page) ─────────────────────────
 
   Widget _buildHeader() {
     final MediaQueryData mq = MediaQuery.of(context);
-
-    return Positioned(
-      top: 0,
-      left: 0,
-      right: 0,
-      child: ValueListenableBuilder<double>(
-        valueListenable: _headerT,
-        builder: (BuildContext context, double k, Widget? _) {
-          final Widget bar = DecoratedBox(
-            decoration: BoxDecoration(
-              color: _paper.withOpacity(0.74 + 0.24 * k),
-              border: Border(
-                bottom: BorderSide(color: _line.withOpacity(0.9 * k), width: 0.8),
-              ),
-            ),
-            child: Padding(
-              padding: EdgeInsets.only(top: mq.padding.top),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  _headerTop(),
-                  _headerNav(),
-                ],
-              ),
-            ),
-          );
-
-          // Le flou n'est calculé qu'une fois la barre dépolie (économie de rendu).
-          if (k < 0.02) return bar;
-          return ClipRect(
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 16 * k, sigmaY: 16 * k),
-              child: bar,
-            ),
-          );
-        },
+    return Padding(
+      padding: EdgeInsets.only(top: mq.padding.top),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          _headerTop(),
+          _headerNav(),
+        ],
       ),
     );
   }
@@ -1454,7 +2410,7 @@ class _HomeState extends State<AccueilPage> with TickerProviderStateMixin {
             child: SizedBox(
               height: h,
               child: Padding(
-                padding: EdgeInsetsDirectional.fromSTEB(20, mq.padding.top + 104, 20, 20),
+                padding: const EdgeInsetsDirectional.fromSTEB(20, 14, 20, 20),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
@@ -1762,6 +2718,7 @@ class _HomeState extends State<AccueilPage> with TickerProviderStateMixin {
       v.toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (Match m) => ' ');
 
   /// Bouton flottant « retour en haut », visible après le défilement.
+  /// Bouton « retour en haut » : apparaît après le hero, entouré d'un anneau de progression.
   Widget _buildFab() {
     final double bottom = MediaQuery.of(context).padding.bottom;
     return Positioned(
@@ -1780,14 +2737,36 @@ class _HomeState extends State<AccueilPage> with TickerProviderStateMixin {
               curve: Curves.easeOutBack,
               child: IgnorePointer(
                 ignoring: !show,
-                child: Container(
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    boxShadow: <BoxShadow>[
-                      BoxShadow(color: _accent.withOpacity(0.35), blurRadius: 18),
+                child: SizedBox(
+                  width: 56,
+                  height: 56,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: <Widget>[
+                      ValueListenableBuilder<double>(
+                        valueListenable: _progressT,
+                        builder: (BuildContext context, double v, Widget? _) => SizedBox(
+                          width: 56,
+                          height: 56,
+                          child: CircularProgressIndicator(
+                            value: v,
+                            strokeWidth: 2.2,
+                            color: _accent,
+                            backgroundColor: _line,
+                          ),
+                        ),
+                      ),
+                      Container(
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          boxShadow: <BoxShadow>[
+                            BoxShadow(color: _accent.withOpacity(0.35), blurRadius: 18),
+                          ],
+                        ),
+                        child: _roundButton(Icons.keyboard_arrow_up_rounded, _toTop, size: 46, tooltip: t('backToTop')),
+                      ),
                     ],
                   ),
-                  child: _roundButton(Icons.keyboard_arrow_up_rounded, _toTop, size: 50, tooltip: t('backToTop')),
                 ),
               ),
             ),
@@ -1817,6 +2796,13 @@ class _HomeState extends State<AccueilPage> with TickerProviderStateMixin {
           if (!k.startsWith('note|')) continue;
           final String? v = prefs.getString(k);
           if (v != null && v.trim().isNotEmpty) _notes[k.substring(5)] = v;
+        }
+        _favOrder = List<String>.of(prefs.getStringList('accueil_fav_order') ?? <String>[]);
+        _route = List<String>.of(prefs.getStringList('accueil_route') ?? <String>[]);
+        _favTags.clear();
+        for (final String e in prefs.getStringList('accueil_fav_tags') ?? <String>[]) {
+          final int i = e.indexOf('§');
+          if (i > 0) _favTags[e.substring(0, i)] = e.substring(i + 1);
         }
       });
       if (_reduce) _applyReduce();
@@ -1892,26 +2878,6 @@ class _HomeState extends State<AccueilPage> with TickerProviderStateMixin {
   }
 
   /// Barre de progression du défilement, sous la barre fixe.
-  Widget _buildScrollBar() {
-    return Positioned(
-      top: 0,
-      left: 0,
-      right: 0,
-      child: IgnorePointer(
-        child: ValueListenableBuilder<double>(
-          valueListenable: _progressT,
-          builder: (BuildContext context, double v, Widget? _) => Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: FractionallySizedBox(
-              widthFactor: v,
-              child: Container(height: 2, color: _accent),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
   /// Bouton « Surprends-moi » : ouvre une destination au hasard.
   Widget _buildSurprise(List<Map<String, dynamic>> all, bool isRtl) {
     return _Reveal(
@@ -2846,7 +3812,172 @@ class _HomeState extends State<AccueilPage> with TickerProviderStateMixin {
     _saveList('accueil_scarab_best', <String>['$v']);
   }
 
-  // ───────────────────────── Feuille d'outil & grille des 14 outils ─────────────────────────
+  // ───────────────────────── Nouveautés : ordre, étiquettes, constellation ─────────────────────────
+
+  TextStyle _glyphStyle(double size, {Color? color}) {
+    return GoogleFonts.getFont(
+      'Noto Sans Egyptian Hieroglyphs',
+      fontSize: size,
+      color: color ?? _ink,
+    );
+  }
+
+  /// Favoris dans l'ordre choisi par la personne (glisser pour réordonner).
+  List<Map<String, dynamic>> _orderedFavs(List<Map<String, dynamic>> all) {
+    final List<Map<String, dynamic>> favs = all.where((Map<String, dynamic> d) => _isFav(d)).toList();
+    if (_sortAz) return _sorted(favs);
+    final List<Map<String, dynamic>> out = <Map<String, dynamic>>[];
+    for (final String id in _favOrder) {
+      for (final Map<String, dynamic> d in favs) {
+        if (_idOf(d) == id && !out.contains(d)) out.add(d);
+      }
+    }
+    for (final Map<String, dynamic> d in favs) {
+      if (!out.contains(d)) out.add(d);
+    }
+    return out;
+  }
+
+  void _setFavOrder(List<String> ids) {
+    setState(() => _favOrder = List<String>.of(ids));
+    _saveList('accueil_fav_order', ids);
+  }
+
+  void _setFavTag(String id, String? tag) {
+    HapticFeedback.selectionClick();
+    setState(() {
+      if (tag == null) {
+        _favTags.remove(id);
+      } else {
+        _favTags[id] = tag;
+      }
+    });
+    _saveList(
+      'accueil_fav_tags',
+      _favTags.entries.map((MapEntry<String, String> e) => '${e.key}§${e.value}').toList(),
+    );
+  }
+
+  void _toggleRoute(String id) {
+    HapticFeedback.selectionClick();
+    setState(() {
+      if (!_route.remove(id)) _route.add(id);
+    });
+    _saveList('accueil_route', _route);
+  }
+
+  void _setRoute(List<String> ids) {
+    setState(() => _route = List<String>.of(ids));
+    _saveList('accueil_route', ids);
+  }
+
+  void _openConstellation() {
+    HapticFeedback.selectionClick();
+    Navigator.push(
+      context,
+      MaterialPageRoute<void>(
+        builder: (BuildContext _) => Directionality(
+          textDirection: _ar ? TextDirection.rtl : TextDirection.ltr,
+          child: _ConstellationPage(host: this),
+        ),
+      ),
+    );
+  }
+
+  /// Carte d'accueil : un aperçu vivant de la constellation du road trip.
+  Widget _buildConstellation(List<Map<String, dynamic>> all) {
+    final List<_StarPt> stars = _starsOf(this, all);
+    final List<String> route = _route.where((String id) => stars.any((_StarPt s) => s.id == id)).toList();
+    final double km = _routeKm(stars, route);
+
+    return _Reveal(
+      controller: _scroll,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(22, 0, 22, 56),
+        child: _Pressable(
+          semanticLabel: t('constTitle'),
+          onTap: _openConstellation,
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(28),
+              border: Border.all(color: _line, width: 0.9),
+              boxShadow: _softShadow,
+              gradient: const LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: <Color>[Color(0xFF0A1020), Color(0xFF141C2E)],
+              ),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                AspectRatio(
+                  aspectRatio: 1.25,
+                  child: AnimatedBuilder(
+                    animation: _ambient,
+                    builder: (BuildContext context, Widget? _) => CustomPaint(
+                      painter: _ConstellationPainter(
+                        stars: stars,
+                        route: route,
+                        t: _ambient.value * 3,
+                        accent: _accent,
+                        ink: _ink,
+                        label: _text(10.5, weight: FontWeight.w500, height: 1.1),
+                      ),
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(22, 4, 22, 22),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(t('constTitle'), style: _display(24, height: 1.15)),
+                      const SizedBox(height: 8),
+                      Text(
+                        route.isEmpty
+                            ? t('constSub')
+                            : '${t('cn${route.length.clamp(0, 9)}')} · ${km.round()} ${t('constKm')}',
+                        style: _text(13.5, color: _muted, height: 1.5),
+                      ),
+                      const SizedBox(height: 16),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
+                        decoration: BoxDecoration(
+                          color: _accent,
+                          borderRadius: BorderRadius.circular(30),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            Icon(Icons.auto_awesome_rounded, size: 16, color: _card),
+                            const SizedBox(width: 8),
+                            Text(
+                              t('constOpen'),
+                              style: _text(12.5, color: _card, weight: FontWeight.w700, height: 1.2),
+                            ),
+                            const SizedBox(width: 8),
+                            Icon(
+                              _ar ? Icons.arrow_back_rounded : Icons.arrow_forward_rounded,
+                              size: 16,
+                              color: _card,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  // ───────────────────────── Feuille d'outil & grille des 24 outils ─────────────────────────
 
   void _sheet(String title, Widget Function(BuildContext) content) {
     HapticFeedback.selectionClick();
@@ -2916,6 +4047,26 @@ class _HomeState extends State<AccueilPage> with TickerProviderStateMixin {
       _toolTile(Icons.sort_by_alpha_rounded, t('toolSort'), half,
               () => _sheet(t('toolSort'), (BuildContext _) => _SwitchTool(this,
               label: t('toolSort'), value: _sortAz, onChanged: _setSortAz))),
+      _toolTile(Icons.wb_twilight_rounded, t('toolGod'), half,
+              () => _sheet(t('toolGod'), (BuildContext _) => _GodTool(this, all))),
+      _toolTile(Icons.hourglass_bottom_rounded, t('toolTime'), half,
+              () => _sheet(t('toolTime'), (BuildContext _) => _TimeTool(this, all))),
+      _toolTile(Icons.access_time_filled_rounded, t('toolGnomon'), half,
+              () => _sheet(t('toolGnomon'), (BuildContext _) => _GnomonTool(this))),
+      _toolTile(Icons.translate_rounded, t('toolGlyph'), half,
+              () => _sheet(t('toolGlyph'), (BuildContext _) => _GlyphTool(this))),
+      _toolTile(Icons.water_rounded, t('toolSeason'), half,
+              () => _sheet(t('toolSeason'), (BuildContext _) => _NileSeasonTool(this))),
+      _toolTile(Icons.local_fire_department_rounded, t('toolDaily'), half,
+              () => _sheet(t('toolDaily'), (BuildContext _) => _DailyTool(this, all))),
+      _toolTile(Icons.speed_rounded, t('toolSpeed'), half,
+              () => _sheet(t('toolSpeed'), (BuildContext _) => _SpeedTool(this, all))),
+      _toolTile(Icons.celebration_rounded, t('toolSacred'), half,
+              () => _sheet(t('toolSacred'), (BuildContext _) => _SacredTool(this))),
+      _toolTile(Icons.grid_view_rounded, t('toolMemory'), half,
+              () => _sheet(t('toolMemory'), (BuildContext _) => _MemoryTool(this))),
+      _toolTile(Icons.psychology_alt_rounded, t('toolSphinx'), half,
+              () => _sheet(t('toolSphinx'), (BuildContext _) => _SphinxTool(this))),
     ];
     return _Reveal(
       controller: _scroll,
@@ -3097,7 +4248,7 @@ class _HomeState extends State<AccueilPage> with TickerProviderStateMixin {
                     animation: _featuredCtrl,
                     builder: (BuildContext context, Widget? _) {
                       double page = _featuredIndex.value.toDouble();
-                      if (_featuredCtrl.hasClients && _featuredCtrl.position.haveDimensions) {
+                      if (_featuredCtrl.positions.length == 1 && _featuredCtrl.position.haveDimensions) {
                         page = _featuredCtrl.page ?? page;
                       }
                       final double delta = (idx - page).clamp(-1.5, 1.5).toDouble();
@@ -3731,7 +4882,7 @@ class _HomeState extends State<AccueilPage> with TickerProviderStateMixin {
       onTap: onTap,
       child: Container(
         height: 56,
-        padding: EdgeInsets.symmetric(horizontal: compact ? 30 : 0),
+        padding: EdgeInsets.symmetric(horizontal: compact ? 26 : 0),
         decoration: BoxDecoration(
           color: _accent,
           borderRadius: BorderRadius.circular(30),
@@ -3741,9 +4892,15 @@ class _HomeState extends State<AccueilPage> with TickerProviderStateMixin {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              Text(
-                _ar ? label : label.toUpperCase(),
-                style: _text(13, color: _card, weight: FontWeight.w600, spacing: _ar ? 0 : 1.6, height: 1.2),
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    _ar ? label : label.toUpperCase(),
+                    maxLines: 1,
+                    style: _text(13, color: _card, weight: FontWeight.w600, spacing: _ar ? 0 : 1.6, height: 1.2),
+                  ),
+                ),
               ),
               const SizedBox(width: 10),
               Icon(
@@ -3894,7 +5051,7 @@ class _RevealState extends State<_Reveal> with SingleTickerProviderStateMixin {
     final MediaQueryData media = MediaQuery.of(context);
     final Offset origin = renderObject.localToGlobal(Offset.zero);
     final Rect bounds = origin & renderObject.size;
-    final double safeTop = media.padding.top + 92;
+    final double safeTop = media.padding.top;
     final double safeBottom = media.size.height - media.padding.bottom;
 
     // L'élément doit réellement croiser la zone visible, et non simplement
@@ -4789,17 +5946,28 @@ class _MoodToolState extends State<_MoodTool> {
   }
 }
 
-/// Mois idéal : compte, pour chaque mois, les destinations qui le recommandent.
-class _CalendarTool extends StatelessWidget {
+/// Mois idéal : le meilleur mois, puis, pour le mois touché, les destinations
+/// recommandées avec leur saison (12 segments, un par mois).
+class _CalendarTool extends StatefulWidget {
   final _HomeState host;
   final List<Map<String, dynamic>> all;
   const _CalendarTool(this.host, this.all);
 
   @override
-  Widget build(BuildContext context) {
+  State<_CalendarTool> createState() => _CalendarToolState();
+}
+
+class _CalendarToolState extends State<_CalendarTool> {
+  late final List<int> _counts;
+  late final int _best;
+  late int _sel;
+
+  @override
+  void initState() {
+    super.initState();
     final List<int> counts = List<int>.filled(13, 0);
-    for (final Map<String, dynamic> d in all) {
-      for (final int m in host._favMonths(d)) {
+    for (final Map<String, dynamic> d in widget.all) {
+      for (final int m in widget.host._favMonths(d)) {
         if (m >= 1 && m <= 12) counts[m]++;
       }
     }
@@ -4807,14 +5975,53 @@ class _CalendarTool extends StatelessWidget {
     for (int m = 1; m <= 12; m++) {
       if (counts[m] > counts[best]) best = m;
     }
-    final List<String> names = _accueilMonths[host._lang] ?? _accueilMonths['fr']!;
+    _counts = counts;
+    _best = best;
+    _sel = best;
+  }
+
+  Widget _seasonBar(List<int> fav) {
+    final _HomeState h = widget.host;
+    return Row(
+      children: <Widget>[
+        for (int m = 1; m <= 12; m++)
+          Expanded(
+            child: Container(
+              height: 5,
+              margin: const EdgeInsets.symmetric(horizontal: 1),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(3),
+                color: fav.contains(m)
+                    ? (m == _sel ? h._accent : h._accent.withOpacity(0.4))
+                    : _HomeState._line,
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final _HomeState h = widget.host;
+    final List<String> names = _accueilMonths[h._lang] ?? _accueilMonths['fr']!;
+    final List<Map<String, dynamic>> picks = widget.all
+        .where((Map<String, dynamic> d) => h._favMonths(d).contains(_sel))
+        .toList();
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         Text(
-          '${host.t('idealIn')}${names[best - 1]}',
+          '${h.t('idealIn')}${names[_best - 1]}',
           textAlign: TextAlign.center,
-          style: host._display(24, color: host._accent),
+          style: h._display(24, color: h._accent),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          h.t('monthHint'),
+          textAlign: TextAlign.center,
+          style: h._text(12.5, color: _HomeState._muted, height: 1.4),
         ),
         const SizedBox(height: 18),
         Wrap(
@@ -4822,26 +6029,115 @@ class _CalendarTool extends StatelessWidget {
           runSpacing: 8,
           children: <Widget>[
             for (int m = 1; m <= 12; m++)
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-                decoration: BoxDecoration(
-                  color: m == best ? host._accent : Colors.transparent,
-                  borderRadius: BorderRadius.circular(30),
-                  border: Border.all(
-                    color: m == best ? host._accent : _HomeState._line,
-                    width: 0.9,
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () {
+                  HapticFeedback.selectionClick();
+                  setState(() => _sel = m);
+                },
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                  decoration: BoxDecoration(
+                    color: m == _sel ? h._accent : Colors.transparent,
+                    borderRadius: BorderRadius.circular(30),
+                    border: Border.all(
+                      color: (m == _sel || m == _best) ? h._accent : _HomeState._line,
+                      width: m == _best ? 1.4 : 0.9,
+                    ),
                   ),
-                ),
-                child: Text(
-                  '${names[m - 1]} · ${counts[m]}',
-                  style: host._text(12,
-                      color: m == best ? _HomeState._card : _HomeState._muted,
-                      weight: FontWeight.w600,
-                      height: 1.2),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      if (m == _best) ...<Widget>[
+                        Icon(
+                          Icons.star_rounded,
+                          size: 13,
+                          color: m == _sel ? _HomeState._card : h._accent,
+                        ),
+                        const SizedBox(width: 4),
+                      ],
+                      Text(
+                        names[m - 1],
+                        style: h._text(12,
+                            color: m == _sel ? _HomeState._card : _HomeState._muted,
+                            weight: FontWeight.w600,
+                            height: 1.2),
+                      ),
+                      const SizedBox(width: 7),
+                      Container(
+                        constraints: const BoxConstraints(minWidth: 20),
+                        height: 20,
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(10),
+                          color: m == _sel
+                              ? _HomeState._card.withOpacity(0.2)
+                              : h._accent.withOpacity(0.15),
+                        ),
+                        child: Text(
+                          '${_counts[m]}',
+                          style: h._text(11.5,
+                              color: m == _sel ? _HomeState._card : h._accent,
+                              weight: FontWeight.w700,
+                              height: 1.0),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
           ],
         ),
+        const SizedBox(height: 24),
+        h._label('${h.t('monthPicks')}${names[_sel - 1]}', color: h._accent),
+        const SizedBox(height: 6),
+        Text(
+          picks.length == 1
+              ? h.t('monthCountOne')
+              : '${picks.length} ${h.t('monthCountMany')}',
+          style: h._text(13, color: _HomeState._muted, height: 1.3),
+        ),
+        const SizedBox(height: 14),
+        if (picks.isEmpty)
+          Text(h.t('noPickMonth'), style: h._text(14, color: _HomeState._muted))
+        else
+          for (final Map<String, dynamic> d in picks)
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () {
+                Navigator.pop(context);
+                h._open(d);
+              },
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 18),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: Text('${d['nom']}', style: h._display(19)),
+                        ),
+                        Icon(
+                          h._ar ? Icons.arrow_back_rounded : Icons.arrow_forward_rounded,
+                          size: 18,
+                          color: _HomeState._muted,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '${d['region']}',
+                      style: h._text(12, color: _HomeState._muted, height: 1.3),
+                    ),
+                    const SizedBox(height: 8),
+                    _seasonBar(h._favMonths(d)),
+                  ],
+                ),
+              ),
+            ),
       ],
     );
   }
@@ -4868,8 +6164,17 @@ class _ItineraryToolState extends State<_ItineraryTool> {
     _plan = _make();
   }
 
+  /// Seules les destinations qu'on peut réellement visiter entrent dans un itinéraire.
+  static const Set<String> _placeCategories = <String>{
+    'Villes Historiques',
+    'Nature & Aventure',
+    'Mer Rouge',
+  };
+
   List<Map<String, dynamic>> _make() {
-    final List<Map<String, dynamic>> copy = List<Map<String, dynamic>>.of(widget.all)
+    final List<Map<String, dynamic>> copy = widget.all
+        .where((Map<String, dynamic> d) => _placeCategories.contains(d['categoryKey']))
+        .toList()
       ..shuffle(_rnd);
     return copy.take(_days).toList();
   }
@@ -5355,24 +6660,1175 @@ class _JournalToolState extends State<_JournalTool> {
   }
 }
 
-// ───────────────────────── Page Favoris ─────────────────────────
+// ==========================================
+// DIX NOUVEAUX OUTILS
+// ==========================================
 
-class _FavoritesPage extends StatefulWidget {
-  final _HomeState host;
-  const _FavoritesPage({required this.host});
-
-  @override
-  State<_FavoritesPage> createState() => _FavoritesPageState();
+Widget _toolChip(_HomeState h, String label, bool on, VoidCallback tap) {
+  return GestureDetector(
+    behavior: HitTestBehavior.opaque,
+    onTap: () {
+      HapticFeedback.selectionClick();
+      tap();
+    },
+    child: AnimatedContainer(
+      duration: const Duration(milliseconds: 220),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+      decoration: BoxDecoration(
+        color: on ? h._accent : _HomeState._field,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: on ? h._accent : _HomeState._line, width: 0.9),
+      ),
+      child: Text(
+        label,
+        style: h._text(
+          12.5,
+          color: on ? _HomeState._paper : _HomeState._ink,
+          weight: FontWeight.w600,
+          height: 1.1,
+        ),
+      ),
+    ),
+  );
 }
 
-class _FavoritesPageState extends State<_FavoritesPage> {
+List<Map<String, dynamic>> _geoDestinations(_HomeState h, List<Map<String, dynamic>> all) {
+  return all.where((Map<String, dynamic> d) => _geoByImage.containsKey(h._idOf(d))).toList();
+}
+
+// ───────────────────────── 1 · Dieu protecteur ─────────────────────────
+
+const List<String> _godGlyphs = <String>[
+  '\u{132B9}', '\u{1315E}', '\u{132A8}', '\u{13143}', '\u{130E0}', '\u{1318B}',
+  '\u{131F3}', '\u{130ED}', '\u{13079}', '\u{130E2}', '\u{132F9}', '\u{131A3}',
+];
+
+class _GodTool extends StatefulWidget {
+  final _HomeState host;
+  final List<Map<String, dynamic>> all;
+  const _GodTool(this.host, this.all);
+
+  @override
+  State<_GodTool> createState() => _GodToolState();
+}
+
+class _GodToolState extends State<_GodTool> {
+  int? _m;
+
+  @override
+  Widget build(BuildContext context) {
+    final _HomeState h = widget.host;
+    final List<String> months = _accueilMonths[h._lang] ?? _accueilMonths['fr']!;
+    final List<Map<String, dynamic>> geo = _geoDestinations(h, widget.all);
+
+    Widget result = const SizedBox.shrink(key: ValueKey<int>(-1));
+    final int? m = _m;
+    if (m != null) {
+      final List<String> parts = h.t('god$m').split('|');
+      final Map<String, dynamic>? dest = geo.isEmpty ? null : geo[m % geo.length];
+      result = Container(
+        key: ValueKey<int>(m),
+        padding: const EdgeInsets.all(22),
+        decoration: BoxDecoration(
+          color: _HomeState._field,
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: h._accent.withOpacity(0.5), width: 0.9),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Center(child: Text(_godGlyphs[m], style: h._glyphStyle(64, color: h._accent))),
+            const SizedBox(height: 14),
+            h._label(h.t('godYour'), color: h._accent),
+            const SizedBox(height: 8),
+            Text(parts[0], style: h._display(32, height: 1.1)),
+            const SizedBox(height: 6),
+            Text(parts.length > 1 ? parts[1] : '', style: h._text(14, color: _HomeState._muted, height: 1.45)),
+            if (dest != null) ...<Widget>[
+              const SizedBox(height: 18),
+              Container(height: 1, color: _HomeState._line),
+              const SizedBox(height: 18),
+              h._label(h.t('godStar')),
+              const SizedBox(height: 8),
+              Text('${dest['nom']}', style: h._display(24, height: 1.15)),
+              const SizedBox(height: 16),
+              h._inkButton(h.t('openDest'), () {
+                Navigator.of(context).pop();
+                h._open(dest);
+              }, h._ar),
+            ],
+          ],
+        ),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        h._label(h.t('godPick')),
+        const SizedBox(height: 12),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: <Widget>[
+            for (int i = 0; i < 12; i++) _toolChip(h, months[i], _m == i, () => setState(() => _m = i)),
+          ],
+        ),
+        const SizedBox(height: 22),
+        AnimatedSwitcher(duration: const Duration(milliseconds: 420), child: result),
+      ],
+    );
+  }
+}
+
+// ───────────────────────── 2 · Remonter le temps ─────────────────────────
+
+class _TimeTool extends StatefulWidget {
+  final _HomeState host;
+  final List<Map<String, dynamic>> all;
+  const _TimeTool(this.host, this.all);
+
+  @override
+  State<_TimeTool> createState() => _TimeToolState();
+}
+
+class _TimeToolState extends State<_TimeTool> {
+  double _v = 0;
+
+  static const List<String> _dest = <String>[
+    'assets/images/le caire.jpg',
+    'assets/images/louxor.jpg',
+    'assets/images/alexandrie.jpg',
+    'assets/images/assouan.jpg',
+    'assets/images/le caire.jpg',
+    'assets/images/assouan.jpg',
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final _HomeState h = widget.host;
+    final int i = _v.round();
+    final List<String> parts = h.t('era$i').split('|');
+    Map<String, dynamic>? dest;
+    for (final Map<String, dynamic> d in widget.all) {
+      if (h._idOf(d) == _dest[i]) {
+        dest = d;
+        break;
+      }
+    }
+    final Map<String, dynamic>? target = dest;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: <Widget>[
+            for (int k = 0; k < 6; k++)
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 260),
+                width: k == i ? 14 : 8,
+                height: 8,
+                decoration: BoxDecoration(
+                  color: k <= i ? h._accent : _HomeState._line,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+              ),
+          ],
+        ),
+        SliderTheme(
+          data: SliderTheme.of(context).copyWith(
+            activeTrackColor: h._accent,
+            inactiveTrackColor: _HomeState._line,
+            thumbColor: h._accent,
+            overlayColor: h._accent.withOpacity(0.15),
+          ),
+          child: Slider(
+            value: _v,
+            min: 0,
+            max: 5,
+            divisions: 5,
+            onChanged: (double v) {
+              if (v.round() != _v.round()) HapticFeedback.selectionClick();
+              setState(() => _v = v);
+            },
+          ),
+        ),
+        const SizedBox(height: 8),
+        AnimatedSwitcher(
+          duration: const Duration(milliseconds: 380),
+          child: Column(
+            key: ValueKey<int>(i),
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              h._label(parts.length > 1 ? parts[1] : '', color: h._accent),
+              const SizedBox(height: 10),
+              Text(parts[0], style: h._display(30, height: 1.1)),
+              const SizedBox(height: 12),
+              Text(
+                parts.length > 2 ? parts[2] : '',
+                style: h._text(15, color: _HomeState._muted, height: 1.6),
+              ),
+            ],
+          ),
+        ),
+        if (target != null) ...<Widget>[
+          const SizedBox(height: 22),
+          h._inkButton(h.t('timeVisit'), () {
+            Navigator.of(context).pop();
+            h._open(target);
+          }, h._ar),
+        ],
+      ],
+    );
+  }
+}
+
+// ───────────────────────── 3 · Obélisque solaire ─────────────────────────
+
+class _GnomonTool extends StatelessWidget {
+  final _HomeState host;
+  const _GnomonTool(this.host);
+
+  @override
+  Widget build(BuildContext context) {
+    final _HomeState h = host;
+    return ValueListenableBuilder<DateTime>(
+      valueListenable: h._clockT,
+      builder: (BuildContext context, DateTime now, Widget? _) {
+        final double hour = now.hour + now.minute / 60.0;
+        final bool day = hour >= 6 && hour <= 18;
+        final double tt = ((hour - 6) / 12).clamp(0.0, 1.0).toDouble();
+        final String hh = now.hour.toString().padLeft(2, '0');
+        final String mm = now.minute.toString().padLeft(2, '0');
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            AspectRatio(
+              aspectRatio: 1.5,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(22),
+                child: CustomPaint(painter: _GnomonPainter(tt, day, h._accent)),
+              ),
+            ),
+            const SizedBox(height: 18),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: <Widget>[
+                Text('$hh:$mm', style: h._display(40, height: 1.0)),
+                const SizedBox(width: 12),
+                Expanded(child: h._label(h.t('cairoTime'), color: h._accent)),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Text(
+              day ? h.t('gnoDay') : h.t('gnoNight'),
+              style: h._text(14.5, color: _HomeState._muted, height: 1.5),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+// ───────────────────────── 4 · Hiéroglyphes ─────────────────────────
+
+class _GlyphTool extends StatefulWidget {
+  final _HomeState host;
+  const _GlyphTool(this.host);
+
+  @override
+  State<_GlyphTool> createState() => _GlyphToolState();
+}
+
+class _GlyphToolState extends State<_GlyphTool> {
+  final TextEditingController _c = TextEditingController();
+  bool _copied = false;
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final _HomeState h = widget.host;
+    final String glyphs = _toGlyphs(_c.text.trim());
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        TextField(
+          controller: _c,
+          onChanged: (String _) => setState(() => _copied = false),
+          style: h._text(16, color: _HomeState._ink),
+          decoration: InputDecoration(
+            hintText: h.t('nameHint'),
+            hintStyle: h._text(15, color: _HomeState._muted),
+            filled: true,
+            fillColor: _HomeState._field,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(16),
+              borderSide: BorderSide.none,
+            ),
+          ),
+        ),
+        const SizedBox(height: 22),
+        Container(
+          constraints: const BoxConstraints(minHeight: 130),
+          alignment: Alignment.center,
+          padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 20),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(70),
+            border: Border.all(color: h._accent, width: 2.4),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: <Widget>[
+              Flexible(
+                child: Text(
+                  glyphs.isEmpty ? '—' : glyphs,
+                  textAlign: TextAlign.center,
+                  textDirection: TextDirection.ltr,
+                  style: h._glyphStyle(34, color: h._accent).copyWith(height: 1.6, letterSpacing: 4),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Container(width: 2.4, height: 48, color: h._accent),
+            ],
+          ),
+        ),
+        const SizedBox(height: 14),
+        Text(h.t('glyphNote'), style: h._text(13, color: _HomeState._muted, height: 1.5)),
+        const SizedBox(height: 16),
+        h._inkButton(_copied ? h.t('copiedText') : h.t('copyText'), () {
+          if (glyphs.isEmpty) return;
+          Clipboard.setData(ClipboardData(text: glyphs));
+          HapticFeedback.selectionClick();
+          setState(() => _copied = true);
+        }, h._ar),
+      ],
+    );
+  }
+}
+
+// ───────────────────────── 5 · Saison du Nil ─────────────────────────
+
+class _NileSeasonTool extends StatelessWidget {
+  final _HomeState host;
+  const _NileSeasonTool(this.host);
+
+  @override
+  Widget build(BuildContext context) {
+    final _HomeState h = host;
+    final DateTime now = _egyptNow();
+    final int doy = DateTime.utc(now.year, now.month, now.day)
+        .difference(DateTime.utc(now.year, 1, 1))
+        .inDays +
+        1;
+    final double level = 0.5 + 0.5 * math.cos(2 * math.pi * (doy - 258) / 365);
+    final int md = now.month * 100 + now.day;
+    final int cur = (md >= 715 && md < 1115) ? 0 : ((md >= 1115 || md < 315) ? 1 : 2);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Column(
+              children: <Widget>[
+                Container(
+                  width: 74,
+                  height: 200,
+                  decoration: BoxDecoration(
+                    color: _HomeState._field,
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: _HomeState._line, width: 0.9),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: Stack(
+                    children: <Widget>[
+                      Align(
+                        alignment: Alignment.bottomCenter,
+                        child: TweenAnimationBuilder<double>(
+                          tween: Tween<double>(begin: 0, end: level),
+                          duration: const Duration(milliseconds: 1400),
+                          curve: Curves.easeOutCubic,
+                          builder: (BuildContext _, double v, Widget? __) => Container(
+                            height: 200 * v,
+                            color: const Color(0xFF38BDF8).withOpacity(0.5),
+                          ),
+                        ),
+                      ),
+                      Column(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: <Widget>[
+                          for (int k = 0; k < 5; k++)
+                            Container(
+                              height: 1,
+                              margin: EdgeInsets.symmetric(horizontal: k.isEven ? 10 : 22),
+                              color: _HomeState._line,
+                            ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  for (int s = 0; s < 3; s++) ...<Widget>[
+                    _seasonCard(h, s, s == cur),
+                    if (s < 2) const SizedBox(height: 10),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 14),
+        h._label(h.t('nileLevel')),
+        const SizedBox(height: 10),
+        Text(h.t('seasonDam'), style: h._text(13.5, color: _HomeState._muted, height: 1.5)),
+      ],
+    );
+  }
+
+  Widget _seasonCard(_HomeState h, int s, bool on) {
+    final List<String> p = h.t('season$s').split('|');
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: on ? h._accent.withOpacity(0.12) : _HomeState._field,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: on ? h._accent : _HomeState._line, width: on ? 1.2 : 0.9),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          if (on) ...<Widget>[
+            h._label(h.t('seasonNow'), color: h._accent),
+            const SizedBox(height: 6),
+          ],
+          Text(p[0], style: h._display(16, height: 1.2)),
+          const SizedBox(height: 4),
+          Text(p.length > 1 ? p[1] : '', style: h._text(11.5, color: _HomeState._muted, height: 1.3)),
+          if (on && p.length > 2) ...<Widget>[
+            const SizedBox(height: 6),
+            Text(p[2], style: h._text(12.5, color: _HomeState._ink, height: 1.4)),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+// ───────────────────────── 6 · Défi du jour ─────────────────────────
+
+class _DailyTool extends StatefulWidget {
+  final _HomeState host;
+  final List<Map<String, dynamic>> all;
+  const _DailyTool(this.host, this.all);
+
+  @override
+  State<_DailyTool> createState() => _DailyToolState();
+}
+
+class _DailyToolState extends State<_DailyTool> {
+  int _streak = 0;
+  String _last = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final SharedPreferences p = await SharedPreferences.getInstance();
+      final List<String>? l = p.getStringList('accueil_daily');
+      if (l != null && l.length == 2) {
+        _last = l[0];
+        _streak = int.tryParse(l[1]) ?? 0;
+      }
+    } catch (_) {}
+    if (mounted) setState(() {});
+  }
+
+  String get _yesterday {
+    final DateTime n = DateTime.now();
+    return _ymd(DateTime(n.year, n.month, n.day - 1));
+  }
+
+  Future<void> _complete() async {
+    final String today = _ymd(DateTime.now());
+    if (_last == today) return;
+    final int ns = _last == _yesterday ? _streak + 1 : 1;
+    HapticFeedback.mediumImpact();
+    setState(() {
+      _streak = ns;
+      _last = today;
+    });
+    try {
+      final SharedPreferences p = await SharedPreferences.getInstance();
+      await p.setStringList('accueil_daily', <String>[today, '$ns']);
+    } catch (_) {}
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final _HomeState h = widget.host;
+    final DateTime n = DateTime.now();
+    final int doy = DateTime.utc(n.year, n.month, n.day).difference(DateTime.utc(n.year, 1, 1)).inDays;
+    final String today = _ymd(n);
+    final bool done = _last == today;
+    final int shown = (_last == today || _last == _yesterday) ? _streak : 0;
+
+    Map<String, dynamic>? dest;
+    if (widget.all.isNotEmpty) dest = widget.all[(doy * 5 + 2) % widget.all.length];
+    final Map<String, dynamic>? target = dest;
+    final String mission = h.t('daily${doy % 7}').replaceFirst('%s', target == null ? '' : '${target['nom']}');
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Row(
+          children: <Widget>[
+            Icon(Icons.local_fire_department_rounded, color: h._accent, size: 28),
+            const SizedBox(width: 8),
+            Text('$shown', style: h._display(34, height: 1.0)),
+            const SizedBox(width: 10),
+            Expanded(child: h._label(h.t('dailyStreak'))),
+          ],
+        ),
+        const SizedBox(height: 20),
+        Container(
+          padding: const EdgeInsets.all(22),
+          decoration: BoxDecoration(
+            color: _HomeState._field,
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: done ? h._accent : _HomeState._line, width: done ? 1.4 : 0.9),
+          ),
+          child: Text(mission, style: h._display(21, height: 1.4)),
+        ),
+        const SizedBox(height: 16),
+        if (target != null)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: _toolChip(h, '${h.t('openDest')} · ${target['nom']}', false, () {
+              Navigator.of(context).pop();
+              h._open(target);
+            }),
+          ),
+        const SizedBox(height: 12),
+        if (done)
+          Center(
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Icon(Icons.check_circle_rounded, color: h._accent, size: 22),
+                const SizedBox(width: 8),
+                Text(h.t('dailyOk'), style: h._text(14.5, color: h._accent, weight: FontWeight.w600)),
+              ],
+            ),
+          )
+        else
+          h._inkButton(h.t('dailyDone'), _complete, h._ar),
+      ],
+    );
+  }
+}
+
+// ───────────────────────── 7 · Chameau ou avion ─────────────────────────
+
+class _SpeedTool extends StatefulWidget {
+  final _HomeState host;
+  final List<Map<String, dynamic>> all;
+  const _SpeedTool(this.host, this.all);
+
+  @override
+  State<_SpeedTool> createState() => _SpeedToolState();
+}
+
+class _SpeedToolState extends State<_SpeedTool> {
+  int _a = 0;
+  int _b = 2;
+
+  String _dur(_HomeState h, double hours) {
+    final int mins = (hours * 60).round();
+    if (mins < 60) return '$mins ${h.t('uMin')}';
+    final int d = mins ~/ 1440;
+    final int hh = (mins % 1440) ~/ 60;
+    final int mm = mins % 60;
+    if (d > 0) return '$d ${h.t('uDay')} $hh ${h.t('uHour')}';
+    return '$hh ${h.t('uHour')} ${mm.toString().padLeft(2, '0')}';
+  }
+
+  Widget _dd(_HomeState h, int value, List<String> names, ValueChanged<int> on) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14),
+      decoration: BoxDecoration(
+        color: _HomeState._field,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<int>(
+          value: value,
+          isExpanded: true,
+          dropdownColor: _HomeState._card,
+          iconEnabledColor: h._accent,
+          style: h._text(14, color: _HomeState._ink, weight: FontWeight.w600),
+          items: <DropdownMenuItem<int>>[
+            for (int i = 0; i < names.length; i++) DropdownMenuItem<int>(value: i, child: Text(names[i])),
+          ],
+          onChanged: (int? v) {
+            if (v != null) {
+              HapticFeedback.selectionClick();
+              on(v);
+            }
+          },
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final _HomeState h = widget.host;
+    final List<Map<String, dynamic>> geo = _geoDestinations(h, widget.all);
+    if (geo.length < 2) return const SizedBox.shrink();
+    final int a = _a.clamp(0, geo.length - 1).toInt();
+    final int b = _b.clamp(0, geo.length - 1).toInt();
+    final List<String> names = geo.map((Map<String, dynamic> d) => '${d['nom']}').toList();
+    final double km = a == b ? 0 : _geoKm(_geoByImage[h._idOf(geo[a])]!, _geoByImage[h._idOf(geo[b])]!);
+
+    final List<List<Object>> vehicles = <List<Object>>[
+      <Object>['vFelucca', 5.0, Icons.sailing_rounded],
+      <Object>['vCamel', 4.0, Icons.pets_rounded],
+      <Object>['vBike', 15.0, Icons.pedal_bike_rounded],
+      <Object>['vCar', 80.0, Icons.directions_car_rounded],
+      <Object>['vPlane', 800.0, Icons.flight_rounded],
+    ];
+    final double maxH = km / 4.0;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        h._label(h.t('speedFrom')),
+        const SizedBox(height: 8),
+        _dd(h, a, names, (int v) => setState(() => _a = v)),
+        const SizedBox(height: 14),
+        h._label(h.t('speedTo')),
+        const SizedBox(height: 8),
+        _dd(h, b, names, (int v) => setState(() => _b = v)),
+        const SizedBox(height: 22),
+        if (a == b)
+          Text(h.t('speedSame'), style: h._text(14.5, color: _HomeState._muted, height: 1.5))
+        else ...<Widget>[
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: <Widget>[
+              Text('${km.round()}', style: h._display(38, height: 1.0)),
+              const SizedBox(width: 10),
+              Expanded(child: h._label('km · ${h.t('speedBird')}', color: h._accent)),
+            ],
+          ),
+          const SizedBox(height: 18),
+          for (final List<Object> v in vehicles) ...<Widget>[
+            Builder(builder: (BuildContext _) {
+              final double hours = km / (v[1] as double);
+              final double frac = maxH <= 0 ? 0.0 : math.sqrt(hours / maxH);
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    Row(
+                      children: <Widget>[
+                        Icon(v[2] as IconData, color: h._accent, size: 20),
+                        const SizedBox(width: 10),
+                        Expanded(child: Text(h.t(v[0] as String), style: h._text(14, weight: FontWeight.w600))),
+                        Text(_dur(h, hours), style: h._text(14, color: _HomeState._muted)),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(3),
+                      child: Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: FractionallySizedBox(
+                          widthFactor: frac.clamp(0.03, 1.0).toDouble(),
+                          child: Container(height: 5, color: h._accent),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }),
+          ],
+        ],
+      ],
+    );
+  }
+}
+
+// ───────────────────────── 8 · Calendrier sacré ─────────────────────────
+
+class _SacredTool extends StatelessWidget {
+  final _HomeState host;
+  const _SacredTool(this.host);
+
+  @override
+  Widget build(BuildContext context) {
+    final _HomeState h = host;
+    final DateTime e = _egyptNow();
+    final DateTime today = DateTime.utc(e.year, e.month, e.day);
+    final List<String> months = _accueilMonths[h._lang] ?? _accueilMonths['fr']!;
+
+    // mois, jour, approximatif ?
+    const List<List<int>> events = <List<int>>[
+      <int>[2, 22, 1],
+      <int>[10, 22, 1],
+      <int>[8, 15, 1],
+      <int>[9, 11, 1],
+      <int>[1, 7, 0],
+    ];
+    final List<List<int>> rows = <List<int>>[];
+    for (int i = 0; i < events.length; i++) {
+      DateTime next = DateTime.utc(today.year, events[i][0], events[i][1]);
+      if (next.isBefore(today)) next = DateTime.utc(today.year + 1, events[i][0], events[i][1]);
+      rows.add(<int>[next.difference(today).inDays, i]);
+    }
+    rows.sort((List<int> x, List<int> y) => x[0].compareTo(y[0]));
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        for (int r = 0; r < rows.length; r++) ...<Widget>[
+          _row(h, rows[r][0], rows[r][1], events[rows[r][1]], months, r == 0),
+          if (r < rows.length - 1) Container(height: 1, color: _HomeState._line),
+        ],
+      ],
+    );
+  }
+
+  Widget _row(_HomeState h, int days, int idx, List<int> ev, List<String> months, bool first) {
+    final List<String> p = h.t('ev$idx').split('|');
+    final String date =
+        '${ev[2] == 1 ? '${h.t('sacredAbout')} ' : ''}${ev[1]} ${months[ev[0] - 1]}';
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 16),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          SizedBox(
+            width: 76,
+            child: days == 0
+                ? Text(h.t('sacredToday'), style: h._text(13, color: h._accent, weight: FontWeight.w700))
+                : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text('$days', style: h._display(30, color: first ? h._accent : _HomeState._ink, height: 1.0)),
+                const SizedBox(height: 2),
+                Text(h.t('sacredDays'), style: h._text(11.5, color: _HomeState._muted, height: 1.2)),
+              ],
+            ),
+          ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(p[0], style: h._display(18, height: 1.2)),
+                const SizedBox(height: 3),
+                Text(date, style: h._text(12, color: h._accent, weight: FontWeight.w600, height: 1.3)),
+                const SizedBox(height: 5),
+                Text(p.length > 1 ? p[1] : '', style: h._text(13, color: _HomeState._muted, height: 1.45)),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ───────────────────────── 9 · Mémoire des dieux ─────────────────────────
+
+class _MemoryTool extends StatefulWidget {
+  final _HomeState host;
+  const _MemoryTool(this.host);
+
+  @override
+  State<_MemoryTool> createState() => _MemoryToolState();
+}
+
+class _MemoryToolState extends State<_MemoryTool> {
+  static const List<String> _g = <String>[
+    '\u{13080}', '\u{132F9}', '\u{131A3}', '\u{130E0}',
+    '\u{13143}', '\u{131F3}', '\u{1315E}', '\u{130E2}',
+  ];
+
+  late List<int> _deck;
+  final Set<int> _done = <int>{};
+  int? _first;
+  int? _second;
+  bool _lock = false;
+  int _moves = 0;
+  int _best = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _deck = _shuffled();
+    _loadBest();
+  }
+
+  List<int> _shuffled() {
+    final List<int> d = <int>[for (int i = 0; i < 8; i++) ...<int>[i, i]];
+    d.shuffle();
+    return d;
+  }
+
+  Future<void> _loadBest() async {
+    try {
+      final SharedPreferences p = await SharedPreferences.getInstance();
+      final List<String>? l = p.getStringList('accueil_memory_best');
+      if (l != null && l.isNotEmpty) _best = int.tryParse(l.first) ?? 0;
+    } catch (_) {}
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _saveBest(int v) async {
+    try {
+      final SharedPreferences p = await SharedPreferences.getInstance();
+      await p.setStringList('accueil_memory_best', <String>['$v']);
+    } catch (_) {}
+  }
+
+  void _restart() {
+    setState(() {
+      _deck = _shuffled();
+      _done.clear();
+      _first = null;
+      _second = null;
+      _lock = false;
+      _moves = 0;
+    });
+  }
+
+  void _tap(int i) {
+    if (_lock || _done.contains(i) || i == _first) return;
+    HapticFeedback.selectionClick();
+    final int? f = _first;
+    if (f == null) {
+      setState(() => _first = i);
+      return;
+    }
+    setState(() {
+      _second = i;
+      _moves++;
+    });
+    if (_deck[f] == _deck[i]) {
+      setState(() {
+        _done
+          ..add(f)
+          ..add(i);
+        _first = null;
+        _second = null;
+      });
+      if (_done.length == _deck.length && (_best == 0 || _moves < _best)) {
+        setState(() => _best = _moves);
+        _saveBest(_moves);
+      }
+    } else {
+      _lock = true;
+      Future<void>.delayed(const Duration(milliseconds: 750), () {
+        if (!mounted) return;
+        setState(() {
+          _first = null;
+          _second = null;
+          _lock = false;
+        });
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final _HomeState h = widget.host;
+    final bool won = _done.length == _deck.length;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Row(
+          children: <Widget>[
+            h._label('${h.t('memMoves')} · $_moves'),
+            const Spacer(),
+            h._label('${h.t('bestScore')} · ${_best == 0 ? '—' : _best}', color: h._accent),
+          ],
+        ),
+        const SizedBox(height: 16),
+        GridView.count(
+          crossAxisCount: 4,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          mainAxisSpacing: 10,
+          crossAxisSpacing: 10,
+          children: <Widget>[
+            for (int i = 0; i < _deck.length; i++)
+              Builder(builder: (BuildContext _) {
+                final bool matched = _done.contains(i);
+                final bool up = matched || i == _first || i == _second;
+                return GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => _tap(i),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 260),
+                    decoration: BoxDecoration(
+                      color: matched
+                          ? h._accent.withOpacity(0.16)
+                          : (up ? _HomeState._field : _HomeState._card),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: matched ? h._accent : _HomeState._line,
+                        width: matched ? 1.4 : 0.9,
+                      ),
+                    ),
+                    alignment: Alignment.center,
+                    child: up
+                        ? Text(
+                      _g[_deck[i]],
+                      style: h._glyphStyle(30, color: matched ? h._accent : _HomeState._ink),
+                    )
+                        : const Icon(Icons.change_history_rounded, color: _HomeState._muted, size: 20),
+                  ),
+                );
+              }),
+          ],
+        ),
+        const SizedBox(height: 18),
+        if (won) ...<Widget>[
+          Text(h.t('memWin'), textAlign: TextAlign.center, style: h._text(14.5, color: h._accent, weight: FontWeight.w600)),
+          const SizedBox(height: 14),
+        ],
+        h._inkButton(h.t('playAgain'), _restart, h._ar),
+      ],
+    );
+  }
+}
+
+// ───────────────────────── 10 · Énigme du Sphinx ─────────────────────────
+
+class _SphinxTool extends StatefulWidget {
+  final _HomeState host;
+  const _SphinxTool(this.host);
+
+  @override
+  State<_SphinxTool> createState() => _SphinxToolState();
+}
+
+class _SphinxToolState extends State<_SphinxTool> {
+  static const List<int> _answers = <int>[0, 1, 2, 1];
+  int _q = 0;
+  int? _sel;
+  int _score = 0;
+  bool _end = false;
+
+  void _pick(int i) {
+    if (_sel != null) return;
+    HapticFeedback.selectionClick();
+    setState(() {
+      _sel = i;
+      if (i == _answers[_q]) _score++;
+    });
+  }
+
+  void _next() {
+    setState(() {
+      if (_q + 1 >= _answers.length) {
+        _end = true;
+      } else {
+        _q++;
+        _sel = null;
+      }
+    });
+  }
+
+  void _again() {
+    setState(() {
+      _q = 0;
+      _sel = null;
+      _score = 0;
+      _end = false;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final _HomeState h = widget.host;
+    if (_end) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Center(child: Text('$_score / ${_answers.length}', style: h._display(54, color: h._accent, height: 1.1))),
+          const SizedBox(height: 6),
+          Center(child: h._label(h.t('sphScore'))),
+          const SizedBox(height: 24),
+          h._inkButton(h.t('playAgain'), _again, h._ar),
+        ],
+      );
+    }
+
+    final List<String> p = h.t('sph$_q').split('|');
+    final int right = _answers[_q];
+    final bool answered = _sel != null;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        h._label('${_q + 1} / ${_answers.length}', color: h._accent),
+        const SizedBox(height: 12),
+        Text(p[0], style: h._display(21, height: 1.4)),
+        const SizedBox(height: 20),
+        for (int i = 1; i < p.length; i++) ...<Widget>[
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => _pick(i - 1),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 240),
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+              decoration: BoxDecoration(
+                color: answered && i - 1 == right
+                    ? const Color(0xFF3BBF86).withOpacity(0.18)
+                    : (answered && i - 1 == _sel ? const Color(0xFFE5645B).withOpacity(0.18) : _HomeState._field),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: answered && i - 1 == right
+                      ? const Color(0xFF3BBF86)
+                      : (answered && i - 1 == _sel ? const Color(0xFFE5645B) : _HomeState._line),
+                  width: 0.9,
+                ),
+              ),
+              child: Text(p[i], style: h._text(15, weight: FontWeight.w500)),
+            ),
+          ),
+          const SizedBox(height: 10),
+        ],
+        if (answered) ...<Widget>[
+          const SizedBox(height: 6),
+          Text(
+            _sel == right ? h.t('sphRight') : h.t('sphWrong'),
+            style: h._text(14.5, color: _sel == right ? const Color(0xFF3BBF86) : const Color(0xFFE5645B), weight: FontWeight.w700),
+          ),
+          const SizedBox(height: 14),
+          h._inkButton(_q + 1 >= _answers.length ? h.t('sphEnd') : h.t('sphNext'), _next, h._ar),
+        ],
+      ],
+    );
+  }
+}
+
+// ───────────────────────── Constellation d'Égypte ─────────────────────────
+
+class _ConstellationPage extends StatefulWidget {
+  final _HomeState host;
+  const _ConstellationPage({required this.host});
+
+  @override
+  State<_ConstellationPage> createState() => _ConstellationPageState();
+}
+
+class _ConstellationPageState extends State<_ConstellationPage> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(seconds: 8));
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.host._reduce) {
+      _c.value = 0.3;
+    } else {
+      _c.repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  void _tap(Offset pos, Size size, List<_StarPt> stars) {
+    String? hit;
+    double best = 36;
+    for (final _StarPt s in stars) {
+      final double d = (_egyptXY(s.geo, size) - pos).distance;
+      if (d < best) {
+        best = d;
+        hit = s.id;
+      }
+    }
+    if (hit != null) {
+      widget.host._toggleRoute(hit);
+      setState(() {});
+    }
+  }
+
+  Widget _pill(_HomeState h, IconData icon, String label, VoidCallback onTap) {
+    return Expanded(
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () {
+          HapticFeedback.selectionClick();
+          onTap();
+        },
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          decoration: BoxDecoration(
+            color: _HomeState._card,
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: _HomeState._line, width: 0.9),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: <Widget>[
+              Icon(icon, size: 16, color: h._accent),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: h._text(12, weight: FontWeight.w600, height: 1.2),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final _HomeState h = widget.host;
     final bool isRtl = Directionality.of(context) == TextDirection.rtl;
-    final List<Map<String, dynamic>> favs = h._sorted(
-      h.getDestinations().where((Map<String, dynamic> d) => h._isFav(d)).toList(),
-    );
+    final List<Map<String, dynamic>> all = h.getDestinations();
+    final List<_StarPt> stars = _starsOf(h, all);
+    final List<String> route = h._route.where((String id) => stars.any((_StarPt s) => s.id == id)).toList();
+    final double km = _routeKm(stars, route);
+    final String name = h.t('cn${route.length.clamp(0, 9)}');
+    final List<String> favIds = <String>[
+      for (final _StarPt s in stars)
+        if (s.fav) s.id,
+    ];
 
     return Scaffold(
       backgroundColor: _HomeState._paper,
@@ -5394,34 +7850,101 @@ class _FavoritesPageState extends State<_FavoritesPage> {
                     ),
                   ),
                   const SizedBox(width: 4),
-                  Expanded(
-                    child: Text(h.t('favorites'), style: h._display(30, height: 1.1)),
+                  Expanded(child: Text(h.t('constTitle'), style: h._display(26, height: 1.1))),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(22, 6, 22, 14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 420),
+                    child: Text(
+                      name,
+                      key: ValueKey<String>(name),
+                      style: h._display(22, color: h._accent, height: 1.2),
+                    ),
                   ),
+                  const SizedBox(height: 6),
                   Text(
-                    '${favs.length}',
-                    style: h._text(13, color: _HomeState._muted, weight: FontWeight.w600),
+                    route.isEmpty
+                        ? h.t('constHint')
+                        : '${route.length} ${h.t('constLegs')} · ${km.round()} ${h.t('constKm')}',
+                    style: h._text(13.5, color: _HomeState._muted, height: 1.4),
                   ),
                 ],
               ),
             ),
             Expanded(
-              child: favs.isEmpty
-                  ? Center(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 40),
-                  child: Text(
-                    h.t('noFavorites'),
-                    textAlign: TextAlign.center,
-                    style: h._text(15, color: _HomeState._muted, height: 1.6),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(28),
+                  child: Container(
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: <Color>[Color(0xFF05070D), Color(0xFF111A2B)],
+                      ),
+                    ),
+                    child: Center(
+                      child: AspectRatio(
+                        aspectRatio: 1 / 0.95,
+                        child: LayoutBuilder(
+                          builder: (BuildContext _, BoxConstraints cons) {
+                            final Size size = Size(cons.maxWidth, cons.maxHeight);
+                            return GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              onTapUp: (TapUpDetails d) => _tap(d.localPosition, size, stars),
+                              child: AnimatedBuilder(
+                                animation: _c,
+                                builder: (BuildContext context, Widget? child) => CustomPaint(
+                                  size: size,
+                                  painter: _ConstellationPainter(
+                                    stars: stars,
+                                    route: route,
+                                    t: _c.value,
+                                    accent: h._accent,
+                                    ink: _HomeState._ink,
+                                    label: h._text(10.5, weight: FontWeight.w500, height: 1.1),
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                    ),
                   ),
                 ),
-              )
-                  : ListView.separated(
-                padding: const EdgeInsets.fromLTRB(22, 10, 22, 40),
-                physics: const BouncingScrollPhysics(),
-                itemCount: favs.length,
-                separatorBuilder: (BuildContext _, int __) => const SizedBox(height: 22),
-                itemBuilder: (BuildContext context, int i) => _tile(h, favs[i]),
+              ),
+            ),
+            Padding(
+              padding: EdgeInsets.fromLTRB(16, 14, 16, 16 + MediaQuery.of(context).padding.bottom),
+              child: Row(
+                children: <Widget>[
+                  _pill(h, Icons.auto_awesome_rounded, h.t('constAuto'), () {
+                    h._setRoute(_nearestOrder(stars, route));
+                    setState(() {});
+                  }),
+                  const SizedBox(width: 8),
+                  _pill(h, Icons.favorite_rounded, h.t('constFavs'), () {
+                    final List<String> next = <String>[
+                      ...route,
+                      ...favIds.where((String id) => !route.contains(id)),
+                    ];
+                    h._setRoute(next);
+                    setState(() {});
+                  }),
+                  const SizedBox(width: 8),
+                  _pill(h, Icons.restart_alt_rounded, h.t('clear'), () {
+                    h._setRoute(<String>[]);
+                    setState(() {});
+                  }),
+                ],
               ),
             ),
           ],
@@ -5429,9 +7952,808 @@ class _FavoritesPageState extends State<_FavoritesPage> {
       ),
     );
   }
+}
 
-  Widget _tile(_HomeState h, Map<String, dynamic> d) {
+// ───────────────────────── Page Favoris ─────────────────────────
+
+class _FavoritesPage extends StatefulWidget {
+  final _HomeState host;
+  const _FavoritesPage({required this.host});
+
+  @override
+  State<_FavoritesPage> createState() => _FavoritesPageState();
+}
+
+class _FavoritesPageState extends State<_FavoritesPage> with SingleTickerProviderStateMixin {
+  int _mode = 0; // 0 liste, 1 cartes, 2 mosaïque
+  int _filter = 0; // 0 tout, 1 en saison, 2 avec note, 3 tamponnés
+  String? _noteOpen;
+  final TextEditingController _noteCtrl = TextEditingController();
+  late final PageController _deck = PageController(viewportFraction: 0.78);
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(seconds: 8));
+
+  static const List<String> _rankGlyphs = <String>[
+    '\u{131F3}', '\u{133DE}', '\u{13080}', '\u{132F9}', '\u{132B9}',
+  ];
+
+  static const List<List<String>> _tags = <List<String>>[
+    <String>['must', '🔥', 'tagMust'],
+    <String>['dream', '✨', 'tagDream'],
+    <String>['soon', '🧳', 'tagSoon'],
+    <String>['done', '✅', 'tagDone'],
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.host._reduce) {
+      _c.value = 0.3;
+    } else {
+      _c.repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    _deck.dispose();
+    _noteCtrl.dispose();
+    super.dispose();
+  }
+
+  bool _inSeason(Map<String, dynamic> d) => widget.host._favMonths(d).contains(_egyptNow().month);
+
+  bool _passes(Map<String, dynamic> d) {
+    final _HomeState h = widget.host;
+    final String id = h._idOf(d);
+    switch (_filter) {
+      case 1:
+        return _inSeason(d);
+      case 2:
+        return h._notes.containsKey(id);
+      case 3:
+        return h._stamps.contains(id);
+      default:
+        return true;
+    }
+  }
+
+  void _snack(String text, {SnackBarAction? action}) {
+    final _HomeState h = widget.host;
+    final ScaffoldMessengerState m = ScaffoldMessenger.of(context);
+    m.hideCurrentSnackBar();
+    m.showSnackBar(
+      SnackBar(
+        backgroundColor: _HomeState._card,
+        behavior: SnackBarBehavior.floating,
+        duration: const Duration(seconds: 4),
+        content: Text(text, style: h._text(14)),
+        action: action,
+      ),
+    );
+  }
+
+  void _unfav(Map<String, dynamic> d) {
+    final _HomeState h = widget.host;
+    h._toggleFav(d);
+    setState(() {});
+    _snack(
+      h.t('favRemoved'),
+      action: SnackBarAction(
+        label: h.t('undo'),
+        textColor: h._accent,
+        onPressed: () {
+          h._toggleFav(d);
+          if (mounted) setState(() {});
+        },
+      ),
+    );
+  }
+
+  void _share(List<Map<String, dynamic>> favs) {
+    final _HomeState h = widget.host;
+    final StringBuffer b = StringBuffer('${h.t('shareHead')}\n');
+    for (int i = 0; i < favs.length; i++) {
+      b.writeln('${i + 1}. ${favs[i]['nom']}');
+    }
+    final List<_StarPt> stars = _starsOf(h, h.getDestinations());
+    final double km = _routeKm(stars, favs.map((Map<String, dynamic> d) => h._idOf(d)).toList());
+    if (km > 0) b.writeln('≈ ${km.round()} ${h.t('constKm')}');
+    Clipboard.setData(ClipboardData(text: b.toString().trim()));
+    HapticFeedback.selectionClick();
+    _snack(h.t('copiedText'));
+  }
+
+  void _openSky(List<Map<String, dynamic>> favs) {
+    final _HomeState h = widget.host;
+    final List<String> ids = favs
+        .map((Map<String, dynamic> d) => h._idOf(d))
+        .where((String id) => _geoByImage.containsKey(id))
+        .toList();
+    h._setRoute(ids);
+    h._openConstellation();
+  }
+
+  // ───────────────────────── Construction ─────────────────────────
+
+  @override
+  Widget build(BuildContext context) {
+    final _HomeState h = widget.host;
+    final bool isRtl = Directionality.of(context) == TextDirection.rtl;
+    final List<Map<String, dynamic>> all = h.getDestinations();
+    final List<Map<String, dynamic>> favs = h._orderedFavs(all);
+    final List<Map<String, dynamic>> shown = favs.where(_passes).toList();
+    final bool canReorder = _mode == 0 && _filter == 0 && !h._sortAz;
+
+    final List<Widget> slivers = <Widget>[
+      SliverToBoxAdapter(child: _topBar(h, isRtl, favs)),
+    ];
+
+    if (favs.isEmpty) {
+      slivers.add(SliverFillRemaining(hasScrollBody: false, child: _empty(h, isRtl)));
+    } else {
+      slivers.add(SliverToBoxAdapter(child: _summary(h, favs, all)));
+      slivers.add(SliverToBoxAdapter(child: _filters(h, favs)));
+      if (canReorder) {
+        slivers.add(
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(26, 4, 26, 10),
+              child: Row(
+                children: <Widget>[
+                  Icon(Icons.drag_indicator_rounded, size: 16, color: _HomeState._muted),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(h.t('favHoldMove'), style: h._text(12.5, color: _HomeState._muted, height: 1.4)),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      }
+
+      if (shown.isEmpty) {
+        slivers.add(
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(40, 40, 40, 40),
+              child: Text(
+                h.t('noResults'),
+                textAlign: TextAlign.center,
+                style: h._text(15, color: _HomeState._muted, height: 1.6),
+              ),
+            ),
+          ),
+        );
+      } else if (_mode == 1) {
+        slivers.add(SliverToBoxAdapter(child: _deckView(h, shown)));
+      } else if (_mode == 2) {
+        slivers.add(
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(22, 6, 22, 0),
+            sliver: SliverGrid(
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                mainAxisSpacing: 14,
+                crossAxisSpacing: 14,
+                childAspectRatio: 0.82,
+              ),
+              delegate: SliverChildBuilderDelegate(
+                    (BuildContext context, int i) => _overlayCard(h, shown[i], i, compact: true),
+                childCount: shown.length,
+              ),
+            ),
+          ),
+        );
+      } else if (canReorder) {
+        slivers.add(
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(22, 6, 22, 0),
+            sliver: SliverReorderableList(
+              itemCount: shown.length,
+              onReorder: (int oldI, int newI) {
+                if (newI > oldI) newI -= 1;
+                final List<String> ids = shown.map((Map<String, dynamic> d) => h._idOf(d)).toList();
+                final String moved = ids.removeAt(oldI);
+                ids.insert(newI, moved);
+                h._setFavOrder(ids);
+                HapticFeedback.mediumImpact();
+                setState(() {});
+              },
+              itemBuilder: (BuildContext context, int i) => ReorderableDelayedDragStartListener(
+                key: ValueKey<String>(h._idOf(shown[i])),
+                index: i,
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 22),
+                  child: _tile(h, shown, i),
+                ),
+              ),
+            ),
+          ),
+        );
+      } else {
+        slivers.add(
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(22, 6, 22, 0),
+            sliver: SliverList(
+              delegate: SliverChildBuilderDelegate(
+                    (BuildContext context, int i) => Padding(
+                  padding: const EdgeInsets.only(bottom: 22),
+                  child: _tile(h, shown, i),
+                ),
+                childCount: shown.length,
+              ),
+            ),
+          ),
+        );
+      }
+      slivers.add(const SliverToBoxAdapter(child: SizedBox(height: 40)));
+    }
+
+    return Scaffold(
+      backgroundColor: _HomeState._paper,
+      body: SafeArea(
+        bottom: false,
+        child: CustomScrollView(
+          physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
+          slivers: slivers,
+        ),
+      ),
+    );
+  }
+
+  // ───────────────────────── Haut de page ─────────────────────────
+
+  Widget _barBtn(IconData icon, VoidCallback onTap) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Container(
+        width: 40,
+        height: 40,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: _HomeState._card,
+          border: Border.all(color: _HomeState._line, width: 0.9),
+        ),
+        child: Icon(icon, size: 18, color: _HomeState._ink),
+      ),
+    );
+  }
+
+  Widget _topBar(_HomeState h, bool isRtl, List<Map<String, dynamic>> favs) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 8, 22, 12),
+      child: Row(
+        children: <Widget>[
+          IconButton(
+            onPressed: () => Navigator.of(context).maybePop(),
+            icon: Icon(
+              isRtl ? Icons.arrow_forward_ios_rounded : Icons.arrow_back_ios_new_rounded,
+              size: 18,
+              color: _HomeState._ink,
+            ),
+          ),
+          const SizedBox(width: 4),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(h.t('favorites'), style: h._display(32, height: 1.05)),
+                const SizedBox(height: 2),
+                Text(h.t('favTitleSub'), style: h._text(12.5, color: _HomeState._muted, height: 1.3)),
+              ],
+            ),
+          ),
+          if (favs.isNotEmpty) ...<Widget>[
+            Tooltip(message: h.t('shareList'), child: _barBtn(Icons.ios_share_rounded, () => _share(favs))),
+            const SizedBox(width: 8),
+            _modeToggle(h),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _modeToggle(_HomeState h) {
+    const List<IconData> icons = <IconData>[
+      Icons.view_agenda_rounded,
+      Icons.view_carousel_rounded,
+      Icons.grid_view_rounded,
+    ];
+    final List<String> labels = <String>[h.t('viewList'), h.t('viewDeck'), h.t('viewGrid')];
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: Container(
+        padding: const EdgeInsets.all(3),
+        decoration: BoxDecoration(
+          color: _HomeState._card,
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: _HomeState._line, width: 0.9),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            for (int i = 0; i < icons.length; i++)
+              Tooltip(
+                message: labels[i],
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () {
+                    HapticFeedback.selectionClick();
+                    setState(() => _mode = i);
+                  },
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 260),
+                    width: 34,
+                    height: 34,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: _mode == i ? h._accent : Colors.transparent,
+                    ),
+                    child: Icon(icons[i], size: 17, color: _mode == i ? _HomeState._paper : _HomeState._muted),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _empty(_HomeState h, bool isRtl) {
+    final List<IconData> perkIcons = <IconData>[
+      Icons.workspace_premium_rounded,
+      Icons.auto_awesome_rounded,
+      Icons.wb_sunny_rounded,
+    ];
+    final List<String> perks = <String>[
+      h.t('favEmptyPerk1'),
+      h.t('favEmptyPerk2'),
+      h.t('favEmptyPerk3'),
+    ];
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(28, 0, 28, 40),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: <Widget>[
+          SizedBox(
+            width: 150,
+            height: 150,
+            child: Stack(
+              alignment: Alignment.center,
+              children: <Widget>[
+                Container(
+                  width: 150,
+                  height: 150,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(color: h._accent.withOpacity(0.12), width: 1),
+                  ),
+                ),
+                Container(
+                  width: 120,
+                  height: 120,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(color: h._accent.withOpacity(0.25), width: 1),
+                  ),
+                ),
+                Container(
+                  width: 88,
+                  height: 88,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: h._accent.withOpacity(0.12),
+                    border: Border.all(color: h._accent.withOpacity(0.6), width: 1.2),
+                  ),
+                  child: Icon(Icons.favorite_border_rounded, color: h._accent, size: 38),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 26),
+          Text(
+            h.t('favEmptyTitle'),
+            textAlign: TextAlign.center,
+            style: h._display(26, height: 1.15),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            h.t('noFavorites'),
+            textAlign: TextAlign.center,
+            style: h._text(14, color: _HomeState._muted, height: 1.6),
+          ),
+          const SizedBox(height: 26),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+            decoration: BoxDecoration(
+              color: _HomeState._card,
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(color: _HomeState._line, width: 0.9),
+            ),
+            child: Column(
+              children: <Widget>[
+                for (int i = 0; i < perks.length; i++) ...<Widget>[
+                  if (i > 0) Divider(height: 1, thickness: 0.6, color: _HomeState._line),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 13),
+                    child: Row(
+                      children: <Widget>[
+                        Container(
+                          width: 34,
+                          height: 34,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: h._accent.withOpacity(0.14),
+                          ),
+                          child: Icon(perkIcons[i], size: 17, color: h._accent),
+                        ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Text(
+                            perks[i],
+                            style: h._text(13.5, color: _HomeState._ink, height: 1.35),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(height: 28),
+          h._inkButton(h.t('favEmptyBtn'), () => Navigator.of(context).maybePop(), isRtl, compact: true),
+        ],
+      ),
+    );
+  }
+
+  // ───────────────────────── Carnet : rang, circuit, constellation ─────────────────────────
+
+  Widget _stat(_HomeState h, String value, String label) {
+    return Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(value, style: h._display(24, height: 1.1)),
+          const SizedBox(height: 3),
+          Text(label, style: h._text(11.5, color: _HomeState._muted, height: 1.25)),
+        ],
+      ),
+    );
+  }
+
+  Widget _summary(_HomeState h, List<Map<String, dynamic>> favs, List<Map<String, dynamic>> all) {
+    final int n = favs.length;
+    const List<int> lower = <int>[0, 1, 3, 5, 7];
+    final int rank = n >= 7 ? 4 : (n >= 5 ? 3 : (n >= 3 ? 2 : (n >= 1 ? 1 : 0)));
+    final double progress =
+    rank >= 4 ? 1.0 : ((n - lower[rank]) / (lower[rank + 1] - lower[rank])).clamp(0.0, 1.0).toDouble();
+    final String nextText = rank >= 4
+        ? h.t('favMax')
+        : '${lower[rank + 1] - n} ${h.t('favToRank')} ${h.t('rank${rank + 1}')}';
+
+    final List<_StarPt> stars = _starsOf(h, all);
+    final List<String> ids = favs
+        .map((Map<String, dynamic> d) => h._idOf(d))
+        .where((String id) => stars.any((_StarPt s) => s.id == id))
+        .toList();
+    final double km = _routeKm(stars, ids);
+    final int inSeason = favs.where(_inSeason).length;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(22, 0, 22, 18),
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(28),
+          border: Border.all(color: h._accent.withOpacity(0.35), width: 0.9),
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: <Color>[h._accent.withOpacity(0.2), _HomeState._card],
+          ),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Padding(
+              padding: const EdgeInsets.fromLTRB(22, 22, 22, 16),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        h._label(h.t('favRank'), color: h._accent),
+                        const SizedBox(height: 8),
+                        Text(h.t('rank$rank'), style: h._display(30, height: 1.1)),
+                        const SizedBox(height: 14),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(4),
+                          child: TweenAnimationBuilder<double>(
+                            tween: Tween<double>(begin: 0, end: progress),
+                            duration: const Duration(milliseconds: 900),
+                            curve: Curves.easeOutCubic,
+                            builder: (BuildContext _, double v, Widget? __) => LinearProgressIndicator(
+                              value: v,
+                              minHeight: 6,
+                              color: h._accent,
+                              backgroundColor: _HomeState._line,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(nextText, style: h._text(12.5, color: _HomeState._muted, height: 1.3)),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Container(
+                    width: 64,
+                    height: 64,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: _HomeState._paper.withOpacity(0.5),
+                      border: Border.all(color: h._accent, width: 1.2),
+                    ),
+                    child: Text(_rankGlyphs[rank], style: h._glyphStyle(30, color: h._accent)),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 18),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                decoration: BoxDecoration(
+                  color: _HomeState._paper.withOpacity(0.35),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: _HomeState._line, width: 0.9),
+                ),
+                child: IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      _stat(h, '$n', h.t('favorites')),
+                      Container(width: 0.9, margin: const EdgeInsets.symmetric(horizontal: 12), color: _HomeState._line),
+                      _stat(h, '$inSeason', h.t('favInSeason')),
+                      Container(width: 0.9, margin: const EdgeInsets.symmetric(horizontal: 12), color: _HomeState._line),
+                      _stat(h, km > 0 ? '${km.round()}' : '—', h.t('constKm')),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            if (ids.isNotEmpty)
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => _openSky(favs),
+                child: Container(
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: <Color>[Color(0xFF0A1020), Color(0xFF141C2E)],
+                    ),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      SizedBox(
+                        height: 250,
+                        child: AnimatedBuilder(
+                          animation: _c,
+                          builder: (BuildContext context, Widget? _) => CustomPaint(
+                            painter: _ConstellationPainter(
+                              stars: stars,
+                              route: ids,
+                              t: _c.value,
+                              accent: h._accent,
+                              ink: _HomeState._ink,
+                              label: h._text(10.5, weight: FontWeight.w500, height: 1.1),
+                            ),
+                          ),
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 2, 20, 20),
+                        child: Row(
+                          children: <Widget>[
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: <Widget>[
+                                  h._label(
+                                    '${h.t('favCircuit')} · ${ids.length} ${h.t(ids.length == 1 ? 'constLeg' : 'constLegs')}',
+                                    color: h._accent,
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    ids
+                                        .map((String id) => stars.firstWhere((_StarPt p) => p.id == id).name)
+                                        .join(Directionality.of(context) == TextDirection.rtl ? '  ←  ' : '  →  '),
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: h._text(14, color: _HomeState._ink, height: 1.45),
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    h.t('favSky'),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: h._text(12.5, color: _HomeState._muted, height: 1.3),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 14),
+                            h._arrowDot(Directionality.of(context) == TextDirection.rtl, size: 44),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _filters(_HomeState h, List<Map<String, dynamic>> favs) {
+    final List<String> labels = <String>[
+      h.t('all'),
+      h.t('favFilterSeason'),
+      h.t('favFilterNote'),
+      h.t('favFilterStamp'),
+    ];
+    final List<int> counts = <int>[
+      favs.length,
+      favs.where(_inSeason).length,
+      favs.where((Map<String, dynamic> d) => h._notes.containsKey(h._idOf(d))).length,
+      favs.where((Map<String, dynamic> d) => h._stamps.contains(h._idOf(d))).length,
+    ];
+    return SizedBox(
+      height: 50,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.fromLTRB(22, 4, 22, 8),
+        itemCount: labels.length,
+        separatorBuilder: (BuildContext _, int __) => const SizedBox(width: 8),
+        itemBuilder: (BuildContext context, int i) =>
+            _toolChip(h, '${labels[i]} · ${counts[i]}', _filter == i, () => setState(() => _filter = i)),
+      ),
+    );
+  }
+
+  // ───────────────────────── Éléments partagés par les trois vues ─────────────────────────
+
+  Widget _orderBadge(_HomeState h, int i) {
+    return Container(
+      width: 30,
+      height: 30,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(shape: BoxShape.circle, color: h._accent),
+      child: Text(
+        '${i + 1}',
+        style: h._text(13, color: _HomeState._paper, weight: FontWeight.w700, height: 1.0),
+      ),
+    );
+  }
+
+  Widget _heartBtn(_HomeState h, Map<String, dynamic> d) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => _unfav(d),
+      child: Container(
+        width: 36,
+        height: 36,
+        alignment: Alignment.center,
+        decoration: const BoxDecoration(shape: BoxShape.circle, color: _HomeState._card),
+        child: Icon(Icons.favorite_rounded, size: 18, color: h._accent),
+      ),
+    );
+  }
+
+  Widget _chip(_HomeState h, String text, {Color? bg, Color? fg}) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: bg ?? Colors.black.withOpacity(0.55),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Text(text, style: h._text(11.5, color: fg ?? Colors.white, weight: FontWeight.w600, height: 1.1)),
+    );
+  }
+
+  Widget _tagBadge(_HomeState h, String key) {
+    for (final List<String> t in _tags) {
+      if (t[0] == key) return _chip(h, '${t[1]} ${h.t(t[2])}');
+    }
+    return const SizedBox.shrink();
+  }
+
+  /// Douze petites barres : les mois recommandés, et le mois en cours repéré.
+  Widget _seasonBar(_HomeState h, Map<String, dynamic> d) {
+    final List<int> good = h._favMonths(d);
+    if (good.isEmpty) return const SizedBox.shrink();
+    final int now = _egyptNow().month;
+    final List<String> months = _accueilMonths[h._lang] ?? _accueilMonths['fr']!;
+    String line;
+    if (good.contains(now)) {
+      line = h.t('favSeasonNow');
+    } else {
+      int m = good.first;
+      for (int k = 1; k <= 12; k++) {
+        final int c = (now - 1 + k) % 12 + 1;
+        if (good.contains(c)) {
+          m = c;
+          break;
+        }
+      }
+      line = '${h.t('favSeasonNext')}${months[m - 1]}';
+    }
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Directionality(
+            textDirection: TextDirection.ltr,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: <Widget>[
+                for (int m = 1; m <= 12; m++)
+                  Expanded(
+                    child: Container(
+                      margin: const EdgeInsets.symmetric(horizontal: 1.5),
+                      height: m == now ? 10 : 6,
+                      decoration: BoxDecoration(
+                        color: good.contains(m) ? h._accent : _HomeState._line,
+                        borderRadius: BorderRadius.circular(3),
+                        border: m == now ? Border.all(color: _HomeState._ink, width: 1) : null,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 7),
+          Text(
+            line,
+            style: h._text(12, color: good.contains(now) ? h._accent : _HomeState._muted, weight: FontWeight.w600, height: 1.2),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ───────────────────────── Vue liste ─────────────────────────
+
+  Widget _tile(_HomeState h, List<Map<String, dynamic>> list, int i) {
+    final Map<String, dynamic> d = list[i];
+    final String id = h._idOf(d);
     final double w = MediaQuery.of(context).size.width - 64;
+    final bool inSeason = _inSeason(d);
+    final String? tag = h._favTags[id];
+
+    // Étape suivante : distance à vol d'oiseau jusqu'au favori suivant.
+    String? leg;
+    if (i + 1 < list.length) {
+      final List<double>? a = _geoByImage[id];
+      final List<double>? b = _geoByImage[h._idOf(list[i + 1])];
+      if (a != null && b != null) {
+        leg = '${h.t('favNextLeg')} · ${list[i + 1]['nom']} · ${_geoKm(a, b).round()} km';
+      }
+    }
+
     return _Pressable(
       semanticLabel: '${d['nom']}',
       onTap: () => h._open(d),
@@ -5446,50 +8768,295 @@ class _FavoritesPageState extends State<_FavoritesPage> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             AspectRatio(
-              aspectRatio: 1.5,
+              aspectRatio: 1.6,
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(20),
                 child: Stack(
                   fit: StackFit.expand,
                   children: <Widget>[
                     h._photo(d['image'] as String, logicalWidth: w),
-                    PositionedDirectional(
-                      top: 12,
-                      end: 12,
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: () {
-                          h._toggleFav(d);
-                          setState(() {});
-                        },
-                        child: Container(
-                          width: 36,
-                          height: 36,
-                          alignment: Alignment.center,
-                          decoration: const BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: _HomeState._card,
-                          ),
-                          child: Icon(Icons.favorite_rounded, size: 18, color: h._accent),
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: <Color>[Colors.transparent, Colors.black.withOpacity(0.5)],
+                          stops: const <double>[0.55, 1.0],
                         ),
                       ),
                     ),
+                    PositionedDirectional(top: 12, start: 12, child: _orderBadge(h, i)),
+                    PositionedDirectional(top: 12, end: 12, child: _heartBtn(h, d)),
+                    if (inSeason)
+                      PositionedDirectional(
+                        bottom: 12,
+                        start: 12,
+                        child: _chip(h, h.t('favSeasonNow'), bg: h._accent, fg: _HomeState._paper),
+                      ),
+                    if (tag != null) PositionedDirectional(bottom: 12, end: 12, child: _tagBadge(h, tag)),
                   ],
                 ),
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(12, 16, 8, 8),
+              padding: const EdgeInsets.fromLTRB(12, 16, 8, 6),
               child: Text('${d['nom']}', style: h._display(24, height: 1.12)),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+              padding: const EdgeInsets.fromLTRB(12, 0, 12, 6),
               child: Text(
                 '${d['description']}',
                 style: h._text(13.5, color: _HomeState._muted, height: 1.55),
               ),
             ),
+            _seasonBar(h, d),
+            _tagRow(h, id, tag),
+            _noteArea(h, id),
+            if (leg != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 6, 12, 8),
+                child: Row(
+                  children: <Widget>[
+                    Icon(Icons.south_rounded, size: 15, color: h._accent),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(leg, style: h._text(12, color: _HomeState._muted, height: 1.3)),
+                    ),
+                  ],
+                ),
+              ),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _tagRow(_HomeState h, String id, String? current) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+      child: Wrap(
+        spacing: 6,
+        runSpacing: 6,
+        children: <Widget>[
+          for (final List<String> t in _tags)
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () {
+                h._setFavTag(id, current == t[0] ? null : t[0]);
+                setState(() {});
+              },
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 220),
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(
+                  color: current == t[0] ? h._accent.withOpacity(0.18) : Colors.transparent,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: current == t[0] ? h._accent : _HomeState._line,
+                    width: 0.9,
+                  ),
+                ),
+                child: Text(
+                  '${t[1]} ${h.t(t[2])}',
+                  style: h._text(11.5, color: current == t[0] ? h._accent : _HomeState._muted, weight: FontWeight.w600, height: 1.1),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _noteArea(_HomeState h, String id) {
+    final String? note = h._notes[id];
+    if (_noteOpen == id) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            TextField(
+              controller: _noteCtrl,
+              maxLines: 3,
+              autofocus: true,
+              style: h._text(14.5, color: _HomeState._ink, height: 1.5),
+              decoration: InputDecoration(
+                hintText: h.t('journalHint'),
+                hintStyle: h._text(14, color: _HomeState._muted),
+                filled: true,
+                fillColor: _HomeState._field,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  borderSide: BorderSide.none,
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: <Widget>[
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => setState(() => _noteOpen = null),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    child: Text(h.t('cancelReset'), style: h._text(13, color: _HomeState._muted, weight: FontWeight.w600)),
+                  ),
+                ),
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () {
+                    h._setNote(id, _noteCtrl.text);
+                    FocusScope.of(context).unfocus();
+                    setState(() => _noteOpen = null);
+                  },
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    child: Text(h.t('saveNote'), style: h._text(13, color: h._accent, weight: FontWeight.w700)),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      );
+    }
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () {
+        _noteCtrl.text = note ?? '';
+        setState(() => _noteOpen = id);
+      },
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Icon(
+              note == null ? Icons.add_rounded : Icons.edit_note_rounded,
+              size: 18,
+              color: h._accent,
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                note ?? h.t('addNote'),
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: h._text(
+                  13.5,
+                  color: note == null ? _HomeState._muted : _HomeState._ink,
+                  height: 1.45,
+                  style: note == null ? null : FontStyle.italic,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // ───────────────────────── Vue cartes (paquet) ─────────────────────────
+
+  Widget _deckView(_HomeState h, List<Map<String, dynamic>> shown) {
+    return SizedBox(
+      height: 470,
+      child: PageView.builder(
+        controller: _deck,
+        itemCount: shown.length,
+        onPageChanged: (int _) => HapticFeedback.selectionClick(),
+        itemBuilder: (BuildContext context, int i) {
+          return AnimatedBuilder(
+            animation: _deck,
+            builder: (BuildContext context, Widget? child) {
+              double p = (0 - i).toDouble();
+              if (_deck.positions.length == 1 && _deck.position.haveDimensions) {
+                p = (_deck.page ?? 0.0) - i;
+              }
+              final double s = (1 - p.abs() * 0.1).clamp(0.86, 1.0).toDouble();
+              return Transform.scale(scale: s, child: child);
+            },
+            child: _overlayCard(h, shown[i], i, compact: false),
+          );
+        },
+      ),
+    );
+  }
+
+  // ───────────────────────── Carte plein cadre (cartes + mosaïque) ─────────────────────────
+
+  Widget _overlayCard(_HomeState h, Map<String, dynamic> d, int i, {required bool compact}) {
+    final String id = h._idOf(d);
+    final double width = MediaQuery.of(context).size.width;
+    final double w = compact ? (width - 58) / 2 : width * 0.78;
+    final bool inSeason = _inSeason(d);
+    final String? tag = h._favTags[id];
+    final double radius = compact ? 24 : 32;
+
+    return _Pressable(
+      semanticLabel: '${d['nom']}',
+      onTap: () => h._open(d),
+      child: Container(
+        margin: compact ? EdgeInsets.zero : const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(radius),
+          boxShadow: h._softShadow,
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(radius),
+          child: Stack(
+            fit: StackFit.expand,
+            children: <Widget>[
+              h._photo(d['image'] as String, logicalWidth: w),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: <Color>[Colors.transparent, Colors.black.withOpacity(0.82)],
+                    stops: const <double>[0.4, 1.0],
+                  ),
+                ),
+              ),
+              PositionedDirectional(top: 12, start: 12, child: _orderBadge(h, i)),
+              PositionedDirectional(top: 10, end: 10, child: _heartBtn(h, d)),
+              PositionedDirectional(
+                start: 16,
+                end: 16,
+                bottom: 16,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    if (tag != null) ...<Widget>[
+                      _tagBadge(h, tag),
+                      const SizedBox(height: 8),
+                    ],
+                    Text(
+                      '${d['nom']}',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: h._display(compact ? 19 : 30, color: Colors.white, height: 1.1),
+                    ),
+                    if (!compact) ...<Widget>[
+                      const SizedBox(height: 8),
+                      Text(
+                        '${d['description']}',
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: h._text(13.5, color: Colors.white70, height: 1.45),
+                      ),
+                    ],
+                    if (inSeason) ...<Widget>[
+                      const SizedBox(height: 10),
+                      _chip(h, h.t('favSeasonNow'), bg: h._accent, fg: _HomeState._paper),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
